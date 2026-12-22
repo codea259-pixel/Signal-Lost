@@ -1,0 +1,32 @@
+# Signal Lost
+
+A first-person mystery set on five islands that should not be answering the radio. Runs in a browser with no build step.
+
+## Play it locally
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## Controls
+
+| | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Move or steer | WASD or arrows, Shift to hurry | Left side of the screen |
+| Look | Mouse | Right side of the screen |
+| Use | E or click | Use button |
+| Satchel, chart, torch | Tab, M, F | Buttons at top right |
+| Boat radio | R at the helm | Radio button |
+
+## Layout
+
+- `docs/DESIGN.md`: the design rules everything follows
+- `docs/ECHO_ENGINE.md`: how the world remembers
+- `js/story.js`: every document, tape, conversation and ending
+- `js/world.js`: islands, sea, sky, weather
+- `js/echo.js`, `js/audio.js`, `js/ui.js`, `js/main.js`: echoes, sound, panels, player and boat
+- `vendor/`: three.js r128 (MIT)
+
+Progress is saved in the browser. Voices are synthesised murmur with captions; there are no recorded performances yet.
