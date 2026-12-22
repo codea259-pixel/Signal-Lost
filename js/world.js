@@ -1,11 +1,11 @@
 'use strict';
 // The Kittiwake Chain. North is -z. One unit is one metre.
 const ISL = {
-  alpha: { x: 0, z: 0, r: 62, h: 7, rough: 1.4, pads: [[0, -8, 13, 2.3], [-12, 2, 5, 2.2], [3, 12, 6, 2], [4, 28, 7, 1.35]], dock: [4, 30, 66], col: [.30, .33, .24] },
-  break: { x: 260, z: -60, r: 66, h: 4.5, rough: .9, pads: [[0, -8, 18, 2.3], [2, 14, 7, 1.9], [2, 30, 7, 1.35]], dock: [2, 32, 70], col: [.31, .30, .27] },
-  skerry: { x: 60, z: -360, r: 72, h: 15, rough: 3.4, pads: [[0, -4, 12, 6.2], [2, 11, 6, 5], [3, 20, 6, 3.4], [3, 29, 6, 1.9], [3, 36, 6, 1.35]], dock: [3, 38, 78], col: [.34, .36, .37] },
-  dredge: { x: -280, z: -130, r: 58, h: 1.7, rough: .5, pads: [[0, -8, 13, .75], [0, 10, 6, .1], [0, 19, 6, .1], [0, 28, 6, 1.2]], dock: [0, 28, 62], col: [.27, .24, .19] },
-  blind: { x: -230, z: -430, r: 56, h: 6, rough: 2, pads: [[0, -8, 13, 2], [1, 10, 6, 1.8], [2, 25, 6, 1.35]], dock: [2, 26, 60], col: [.22, .23, .25] }
+  alpha: { x: 0, z: 0, r: 62, h: 7, rough: 1.4, pads: [[0, -8, 13, 2.3], [-12, 2, 5, 2.2], [3, 12, 6, 2], [4, 28, 7, 1.35], [-27, -15, 6, 3.4]], dock: [4, 30, 66], col: [.30, .33, .24] },
+  break: { x: 260, z: -60, r: 66, h: 4.5, rough: .9, pads: [[0, -8, 18, 2.3], [2, 14, 7, 1.9], [2, 30, 7, 1.35], [25, -6, 6, 1.9]], dock: [2, 32, 70], col: [.31, .30, .27] },
+  skerry: { x: 60, z: -360, r: 72, h: 15, rough: 3.4, pads: [[0, -4, 12, 6.2], [2, 11, 6, 5], [3, 20, 6, 3.4], [3, 29, 6, 1.9], [3, 36, 6, 1.35], [-31, -27, 6, 15.5], [27, 24, 6, 1.8]], dock: [3, 38, 78], col: [.34, .36, .37] },
+  dredge: { x: -280, z: -130, r: 58, h: 1.7, rough: .5, pads: [[0, -8, 13, .75], [0, 10, 6, .1], [0, 19, 6, .1], [0, 28, 6, 1.2], [16, -12, 7, -.3], [8, -2, 5, .1]], dock: [0, 28, 62], col: [.27, .24, .19] },
+  blind: { x: -230, z: -430, r: 56, h: 6, rough: 2, pads: [[0, -8, 13, 2], [1, 10, 6, 1.8], [2, 25, 6, 1.35], [-17, -9, 9, 2]], dock: [2, 26, 60], col: [.22, .23, .25] }
 };
 const DOCK_Y = 1.45;
 const tide = t => Math.sin((t + 60) / 745 * Math.PI * 2) * .75;
@@ -65,13 +65,13 @@ function building(b) { // centre x,z; floor y; w,d,h; door on south wall; window
   if (b.ridge) { const s = new THREE.Shape(); s.moveTo(-d / 2 - .5, 0); s.lineTo(0, b.ridge); s.lineTo(d / 2 + .5, 0); const g = new THREE.ExtrudeGeometry(s, { depth: w + .8, bevelEnabled: false }), me = new THREE.Mesh(g, W.m.roof2 || (W.m.roof2 = new THREE.MeshStandardMaterial({ color: '#3f4648', roughness: .95 }))); me.rotation.y = -Math.PI / 2; me.position.set(org.x + x + w / 2 + .4, org.y + h + .2, org.z + z); me.castShadow = true; grp.add(me); }
   for (let i = -1; i <= 1; i++) box(x + i * w / 3.2, h - .16, z, .14, .16, d - .2, 'dark', { cast: false });
   W.rooms.push({ x0: org.x + x - X, x1: org.x + x + X, z0: org.z + z - Z, z1: org.z + z + Z, y: y - .5, y1: y + h, place });
-  door(b.door + x, z + Z, place); if (b.back !== undefined) W.dyn.backdoor = door(b.back + x, z - Z, 'back');
+  door(b.door + x, z + Z, b.id || place); if (b.back !== undefined) W.dyn.backdoor = door(b.back + x, z - Z, 'back');
 }
 function door(x, z, id) {
   const pv = new THREE.Group(); pv.position.set(org.x + x - .56, org.y + .03, org.z + z); const me = new THREE.Mesh(geo(1.1, 2.05, .07), W.m.dark); me.position.set(.55, 1.03, 0); me.castShadow = true; pv.add(me); const k = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), W.m.brass); k.position.set(1, 1, .07); pv.add(k); grp.add(pv);
   const c = collide(x - .56, x + .56, z - .08, z + .08, 0, 2.1), D = { pv, c, id, open: S.doors[id] ? 1 : 0 };
   D.set = o => { S.doors[id] = o; c.on = !o; }; D.set(!!S.doors[id]); (W.doors = W.doors || []).push(D);
-  item(x, 1.1, z, () => id === 'back' ? (S.flags.latch ? 'Open the back door' : 'A door, painted shut') : S.doors[id] ? 'Close door' : 'Open door', () => { if (id === 'back') { if (S.flags.latch) finale('unknown'); else { Snd.fx.click(); caption('It does not give at all. The paint runs across the gap.'); } return; } D.set(!S.doors[id]); Snd.fx.door(); act(S.doors[id] ? 'doorway' : 'shut', place); }, { r: 2 });
+  item(x, 1.1, z, () => id === 'back' ? (S.flags.latch ? 'Open the back door' : 'A door, painted shut') : S.doors[id] ? 'Close door' : 'Open door', () => { if (id === 'hold' && !flag('pumped')) { Snd.fx.click(); caption('It gives a finger-width, and black water runs out over your boots. The hold is full.'); return; } if (id === 'back') { if (S.flags.latch) finale('unknown'); else { Snd.fx.click(); caption('It does not give at all. The paint runs across the gap.'); } return; } D.set(!S.doors[id]); Snd.fx.door(); act(S.doors[id] ? 'doorway' : 'shut', place); }, { r: 2 });
   W.anim.push(dt => { D.open = lerp(D.open, S.doors[id] ? 1 : 0, 1 - Math.exp(-dt * 7)); pv.rotation.y = -D.open * 1.75; }); return D;
 }
 const table = (x, z, w, d, mat = 'wood') => { box(x, .74, z, w, .06, d, mat); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(x + a * (w / 2 - .06), 0, z + b * (d / 2 - .06), .06, .74, .06, mat); collide(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 0, .8); };
@@ -109,7 +109,7 @@ function island(k) {
   for (let i = 0; i < p.count; i++) { const y = p.getY(i), sl = nm.getY(i), v = .85 + .15 * noise2(p.getX(i) * 3, p.getZ(i) * 3); let q = I.col; if (y < 1.1) q = [.2, .19, .17]; if (y < .4) q = [.12, .125, .11]; if (sl < .82) q = [.27, .28, .28]; c.set(q.map(e => Math.pow(e * v, 1.75)), i * 3); }
   g.setAttribute('color', new THREE.BufferAttribute(c, 3)); const me = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })); me.position.set(I.x, 0, I.z); me.receiveShadow = true; grp.add(me);
   let seed = I.x * 7 + I.z * 3 + 11; const rnd = () => { seed = (seed * 16807 + 12345) % 2147483647; return Math.abs(seed) / 2147483647; }, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
-  const free = (x, z) => I.pads.every(q => Math.hypot(x - q[0], z - q[1]) > q[2] * .8) && !(Math.abs(x - I.dock[0]) < 3.4 && z > I.dock[1] - 6);
+  const free = (x, z) => !(k === 'break' && x > 18 && Math.abs(z + 6) < 5) && I.pads.every(q => Math.hypot(x - q[0], z - q[1]) > q[2] * .8) && !(Math.abs(x - I.dock[0]) < 3.4 && z > I.dock[1] - 6);
   const scatter = (geom, mat, count, y0, y1, s0, s1, sy) => { const im = new THREE.InstancedMesh(geom, mat, count); let j = 0; for (let tries = 0; j < count && tries < count * 8; tries++) { const a = rnd() * 7, d = Math.sqrt(rnd()) * I.r * 1.15, x = Math.cos(a) * d, z = Math.sin(a) * d, y = terrain(x + I.x, z + I.z); if (y < y0 || y > y1 || !free(x, z)) continue; const s = s0 + rnd() * (s1 - s0); Q.setFromEuler(E.set(rnd() * .4, rnd() * 6, rnd() * .4)); M.compose(new THREE.Vector3(x + I.x, y, z + I.z), Q, new THREE.Vector3(s, s * sy, s)); im.setMatrixAt(j++, M); } im.count = j; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; grp.add(im); };
   scatter(new THREE.DodecahedronGeometry(1, 0), W.m.rock, 90, -1.5, 9, .3, 1.7, .7); if (k !== 'blind' && k !== 'dredge') scatter(tuft(), new THREE.MeshStandardMaterial({ color: '#4a4b2c', roughness: 1, side: THREE.DoubleSide }), 1500, 1.4, 11, .6, 1.5, 1);
   // dock
@@ -205,7 +205,7 @@ function buildWorld(cv) {
   scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#8fa0a8', .004); camera = new THREE.PerspectiveCamera(72, 1, .05, 2000); camera.rotation.order = 'YXZ'; scene.add(camera);
   hemi = new THREE.HemisphereLight('#b9c9d2', '#3a3c38', .7); scene.add(hemi); sun = new THREE.DirectionalLight('#fff', 1); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); const c = sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 160; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; scene.add(sun, sun.target);
   torch = new THREE.SpotLight('#ffe9c4', 0, 30, .42, .6, 1.4); torch.position.set(.2, -.15, 0); torch.target.position.set(0, -.1, -5); camera.add(torch, torch.target); for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#ffb469', 0, 13, 1.6); scene.add(l); pool.push(l); }
-  makeMats(); buildSky(); buildAlpha(); buildBreak(); buildSkerry(); buildDredge(); buildBlind(); buildBoat(); buildSea(); fit(); addEventListener('resize', fit);
+  makeMats(); buildSky(); buildAlpha(); buildBreak(); buildSkerry(); buildDredge(); buildBlind(); buildBoat(); buildSea(); buildIslands(); fit(); addEventListener('resize', fit);
 }
 function fit() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 84 : 72; camera.updateProjectionMatrix(); }
 
@@ -229,5 +229,5 @@ function updateWorld(dt, time) {
   for (const s of SCREENS) s.m.color.setScalar(powered(s.place) || (S.night && s.place === 'alpha') ? .8 + Math.random() * .08 : .06); for (const c of W.clocks) { const m = c.stop !== undefined ? c.stop : S.t + (typeof c.off === 'function' ? c.off() : c.off); c.m.rotation.z = -m / 60 * Math.PI * 2; c.h.rotation.z = -m / 720 * Math.PI * 2; }
   for (const it of W.items) if (it.me && it.show) { it.me.visible = !!it.show(); if (it.lb) it.lb.visible = it.me.visible; }
   const D = W.dyn; D.water.visible = tide(now()) > .2; D.prints.visible = S.day >= 2; D.chair.rotation.y = S.day >= 3 ? Math.PI : 0; D.cup.position.x = ISL.alpha.x + (S.day >= 2 ? 1.6 : .8); const sb = S.day % 3 === 2 ? ISL.skerry : S.day % 3 === 0 ? ISL.break : null; D.second.visible = !!sb; if (sb) { D.second.position.set(sb.land.x - 2.7, waveH(0, 5, time) + tide(now()) - .1, sb.land.z - 4); D.second.rotation.z = Math.sin(time * .7) * .05; }
-  for (const b of D.buoys) { b.position.y = waveH(b.position.x, b.position.z, time) + tide(now()); b.rotation.z = Math.sin(time * .8 + b.position.x) * .12; } D.aerial.rotation.y = -Radio.az * Math.PI / 180; return env;
+  for (const b of D.buoys) { b.position.y = waveH(b.position.x, b.position.z, time) + tide(now()); b.rotation.z = Math.sin(time * .8 + b.position.x) * .12; } D.aerial.rotation.y = -Radio.az * Math.PI / 180; updateIslands(time); return env;
 }

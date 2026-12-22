@@ -107,3 +107,27 @@ ECHOES.push(
   { v: 'ward', k: 'early', un: 'site', t: 'They will find the launch. It is not ours. Ours is here.' }, { v: 'reed', k: 'early', un: 'dig', t: "Can you hear ticking? By the mast? No? Give it a day." }
 );
 Object.assign(LOGTEXT, { dig: e => `Dug, ${PLACE[e.p]}. By ear.`, site: () => 'Stopped the boat. Took something aboard.', night: () => 'Up at ten past four. Touched the receiver.', record: () => 'Made a recording of this.' });
+
+// ---- Second places on each island
+Object.assign(TAPES, {
+  vossP: { label: 'E. VOSS, private', cond: 'From the drowned locker at Breakwater. She has scratched out the date.', lines: [
+    [1, 'voss', 'This one is not for the archive.'], [6, 'voss', 'I have been asking whether they can hear us. I have not asked whether they mind.'], [15, 'voss', 'There is a person at Alpha who makes tea and opens a drawer and closes it. I have forty minutes of it. I play it when I cannot sleep.'], [28, 'voss', 'I find I say goodnight.'], [34, 'voss', 'Tonight they stopped, and turned round.']] },
+  wardP: { label: 'E. WARD, Master, own use', cond: 'From berth six in the hold. The case is dry. Nothing else is.', lines: [
+    [1, 'ward', 'For the record I shall dictate standing up.'], [7, 'ward', 'I have taken this ship out of this harbour once. I remember it twice.'], [15, 'ward', 'The first time there were four of them, and I was not asked to wait for anybody.'], [24, 'ward', 'I have had the sixth berth made up. It is a courtesy.'], [31, 'ward', 'I am aware that somebody has been sleeping in it.']] }
+});
+PAIRS.push({ a: 'vossP', b: 'wardP', flag: 'pairPriv', lines: [[39, 'noise', '(a kettle, on both. The same kettle.)']] });
+Object.assign(DOCS, {
+  tally: { t: 'Copy of the tally in the store', k: 'hand', b: () => { const five = n => Array.from({ length: Math.ceil(n / 5) }, (_, i) => '||||/'.slice(0, Math.min(5, n - i * 5))).join('  '); return `<p>Four pencils. Each starts again from one.</p><p>First: 214 strokes. Second: 214. Third: 214.</p><p>Fourth, lighter:</p><p class="big">${five(S.day)}</p><p>${S.day > 1 ? 'Today is on it.' : 'One.'}</p>`; } },
+  pumplog: { t: 'Pump house tide book', k: 'type', b: () => `<h3>Breakwater: high water, observed</h3><table><tr><th>Date</th><th>Predicted</th><th>Observed</th></tr><tr><td>14 Oct</td><td>0122</td><td>0410</td></tr><tr><td>15 Oct</td><td>0214</td><td>0410</td></tr><tr><td>16 Oct</td><td>0307</td><td>0410</td></tr><tr><td>17 Oct</td><td>0410</td><td>none</td></tr></table><p class="hand">Winch: anything we did not want to argue about went over the end in the locker. 11 metres. A.B.</p>` },
+  summit: { t: 'Summit hut: sighting book', k: 'type', b: () => `<h3>Bearings from Skerry North summit</h3><table><tr><td>Alpha</td><td>186</td></tr><tr><td>Breakwater</td><td>142</td></tr><tr><td>Dredge</td><td>232</td></tr><tr><td class="hand">lamp</td><td class="hand">282, some nights</td></tr></table><p class="hand">Looked at Alpha through the glass. T. on the green rise, waving. Went down and rang him. He was in bed.</p><p class="hand">I have not told him who it looked like. M.C.</p>` },
+  depths: { t: 'Hydrophone depth card', k: 'hand', b: () => `<p>10 m. Boats, us, rain.</p><p>30 m. Rain. There shouldn't be.</p><p>60 m. A room with a clock in it.</p><p>90 m. Do this one last and not alone.</p><p>M.C.</p>` },
+  berth: { t: 'Berth cards from the hold', k: 'type', b: () => `<h3>Berths, forward hold</h3><p>1. E. Ward<br>2. E. Voss<br>3. A. Bell<br>4. M. Chen<br>5. T. Reed<br>6. <span class="hand">${picked('ward') === 'name' || S.day > 3 ? esc(S.name) : '(a name, rubbed out with a thumb)'}</span></p><p>The hold has been under water since the winter of 1996. The cards are typed on ordinary paper.</p>` },
+  obs: { t: 'Observation sheet', k: 'type', b: () => `<h3>Station 5: observation, sheet ${S.day}</h3><p>Subject at Alpha: normal.<br>Subject at sea: normal.<br>Subject in this room: normal.</p><p>Observer: <span class="hand">same</span></p><p>Remarks: Lens on camera 5 replaced. There is no record of a camera 5 being fitted. Its cable runs into the floor and has been followed for as far as it goes, which is down.</p>` }
+});
+ECHOES.push(
+  { v: 'chen', on: 'tele', k: 'true', t: "They have the glass on Alpha. Tom, don't wave. Oh, he's waved." }, { v: 'bell', on: 'winch', k: 'true', t: 'Winch run. Locker up. I dropped that so nobody would have to do this.' },
+  { v: 'voss', on: 'pump', k: 'true', t: 'The hold is dry. It ought not to matter to me. I left a cardigan there.' }, { v: 'chen', on: 'hydro', k: 'true', t: "That's my winch. Slowly past sixty, please. It startles." },
+  { v: 'reed', on: 'store', k: 'bent', t: "Two hundred and fourteen. I'd have gone home at two hundred." }, { v: 'ward', on: 'obs', k: 'true', t: 'They have found the room with the pictures. They will want to sit down.' },
+  { v: 'bell', k: 'early', un: 'winch', t: 'Whatever is in the locker, it is not a locker any more.' }, { v: 'ward', k: 'early', un: 'pump', t: 'Berth six is to be aired. They will be wet when they come.' }
+);
+Object.assign(LOGTEXT, { tele: () => 'Looked at Alpha through the glass. Was seen.', winch: () => 'Raised the locker.', pump: () => 'Pumped the hold.', hydro: () => 'Lowered the hydrophone. Did not stop at sixty.', store: () => 'Read the tally. Counted it again.', obs: () => 'Watched themselves on camera 5.' });

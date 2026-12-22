@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="css/game.css"></head><body>
 <canvas id="view" aria-label="The Kittiwake Chain, first person view"></canvas>
-<div id="hud" hidden><i id="dot"></i><div id="label"></div><div id="hdg"></div><div id="tools"><button id="tsat">Satchel</button><button id="tchart">Chart</button><button id="ttorch">Torch</button><button id="tradio" hidden>Radio</button></div><button id="tuse" hidden>Use</button><i id="stick"></i></div>
+<div id="hud" hidden><i id="eye"></i><i id="dot"></i><div id="label"></div><div id="hdg"></div><div id="tools"><button id="tsat">Satchel</button><button id="tchart">Chart</button><button id="ttorch">Torch</button><button id="tradio" hidden>Radio</button></div><button id="tuse" hidden>Use</button><i id="stick"></i></div>
 
 <section id="title"><h1>Signal Lost</h1><p>A temporary post on the Kittiwake Chain.</p><div><button id="cont" hidden>Return to the station</button><button id="new">Take the post</button></div><small>Headphones help. The first sound comes when you begin.</small></section>
 <section id="form" hidden><form id="signForm" class="paper type"><h3>Northern Maritime Authority</h3><p>Form 11: Engagement of temporary staff</p><p>Post: Communications technician (temporary)<br>Station: Kittiwake Chain, Relay Alpha<br>Term: until relieved</p><label for="nameIn">Name of technician</label><input id="nameIn" maxlength="32" autocomplete="off"><p>Signature</p><p class="hand big" id="sigPrev">&nbsp;</p><button>Sign</button></form></section>
@@ -28,5 +28,5 @@
 <div id="cap" role="status"></div><div id="sub" aria-live="polite"></div><div id="fade"></div>
 <section id="end" hidden><div id="endText"></div><div id="endBtns" hidden><h2 id="endName"></h2><button id="back">Go back to before</button><button id="again">Take the post again</button></div></section>
 <div id="fail" hidden>This needs a browser with 3D graphics (WebGL) switched on.</div>
-<script src="vendor/three.min.js"></script><script src="js/core.js"></script><script src="js/story.js"></script><script src="js/story-late.js"></script><script src="js/audio.js"></script><script src="js/world.js"></script><script src="js/sea.js"></script><script src="js/echo.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+<script src="vendor/three.min.js"></script><script src="js/core.js"></script><script src="js/story.js"></script><script src="js/story-late.js"></script><script src="js/audio.js"></script><script src="js/world.js"></script><script src="js/sea.js"></script><script src="js/islands.js"></script><script src="js/echo.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
 </body></html>

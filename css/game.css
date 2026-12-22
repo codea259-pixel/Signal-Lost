@@ -5,7 +5,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0b1116;color:var(--in
 button{font:500 17px/1.1 var(--sans);color:var(--ink);background:#22292b;border:1px solid #59625f;border-radius:3px;padding:10px 15px;min-height:44px;cursor:pointer}
 button:hover{background:#303a3b}button[aria-pressed=true]{background:var(--amber);color:#1b1408;border-color:var(--amber)}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
-#dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff9;}#dot.on{width:10px;height:10px;margin:-5px;background:none;border:2px solid #fff}
+#eye{position:absolute;inset:0;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 min(38vw,38vh),#020405 calc(min(38vw,38vh) + 3px))}.tele #eye{display:block}#dot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff9;}#dot.on{width:10px;height:10px;margin:-5px;background:none;border:2px solid #fff}
 #label{position:absolute;left:50%;top:calc(50% + 20px);transform:translateX(-50%);text-shadow:0 1px 4px #000,0 0 12px #000;font-size:19px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #hdg{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:26px;text-shadow:0 1px 5px #000}
 #tools{position:absolute;right:12px;top:12px;display:none;gap:6px}#tuse{position:absolute;right:24px;bottom:84px;width:84px;height:84px;border-radius:50%}
