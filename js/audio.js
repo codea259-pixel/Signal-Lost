@@ -3,7 +3,7 @@
 const Snd = (() => {
   let ctx, master, amb, radio, rFilter, hissG, toneG, toneO, noiseBuf, on = false;
   const loops = {};
-  const VO = { reed: [118, 1, 13], voss: [188, 1.16, 11], bell: [96, .92, 9], chen: [214, 1.2, 10], ward: [82, .9, 8], mara: [178, 1.12, 12], you: [140, 1.04, 9], mach: [110, 1, 10], man1: [128, 1, 13], man2: [104, .96, 11] };
+  const VO = { reed: [118, 1, 13], voss: [188, 1.16, 11], bell: [96, .92, 9], chen: [214, 1.2, 10], ward: [82, .9, 8], mara: [178, 1.12, 12], you: [140, 1.04, 9], op1: [106, .97, 9], op2: [164, 1.09, 10], mach: [110, 1, 10], man1: [128, 1, 13], man2: [104, .96, 11] };
   const VOW = { a: [730, 1090], e: [530, 1840], i: [300, 2200], o: [570, 840], u: [320, 900], y: [310, 2000] };
 
   function init() {
@@ -49,6 +49,14 @@ const Snd = (() => {
     paper: () => burst(3600, .2, .09), door: () => { burst(320, .4, .2, 'bandpass', 6); setTimeout(() => burst(180, .15, .4, 'lowpass'), 260); }, tick: () => burst(4200, .015, .035), kettle: () => { burst(900, .5, .1); setTimeout(() => beep(1900, 1.6, .02), 2600); },
     buoy: v => { beep(523, 2.6, .09 * v); beep(1290, 1.4, .03 * v); }, squelch: () => burst(1500, .14, .22), start: () => { for (let i = 0; i < 6; i++) setTimeout(() => burst(120, .16, .5, 'lowpass'), i * 130); }
   };
+  // Positional cue: something small, making a noise, over there.
+  function at(kind, pan, vol) {
+    if (!on || vol < .01) return; const t = ctx.currentTime, g = ctx.createGain(); let d = g; if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); d = p; } d.connect(master); g.gain.value = vol;
+    const n = (when, f, len, v) => { const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), e = ctx.createGain(); s.buffer = noiseBuf; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 5; e.gain.setValueAtTime(v, t + when); e.gain.exponentialRampToValueAtTime(.0001, t + when + len); s.connect(b); b.connect(e); e.connect(g); s.start(t + when, Math.random() * 3, len + .05); };
+    const o = (when, f, to, len, v) => { const s = ctx.createOscillator(), e = ctx.createGain(); s.frequency.setValueAtTime(f, t + when); s.frequency.exponentialRampToValueAtTime(to, t + when + len); e.gain.setValueAtTime(.0001, t + when); e.gain.linearRampToValueAtTime(v, t + when + len * .2); e.gain.exponentialRampToValueAtTime(.0001, t + when + len); s.connect(e); e.connect(g); s.start(t + when); s.stop(t + when + len + .05); };
+    if (kind === 'tick') { n(0, 3200, .03, .9); n(.57, 2600, .03, .7); } if (kind === 'drip') { o(0, 700, 1500, .09, .5); o(.31, 620, 1100, .07, .2); } if (kind === 'knock') for (const q of [0, .22, .44]) n(q, 210, .12, 1.6); if (kind === 'hum') { const m = [196, 220, 246.9, 220, 164.8, 196]; humI = (humI + 1) % m.length; o(0, m[humI], m[humI], 1.1, .34); }
+  }
+  let humI = 0;
   // Speak text as murmur; returns estimated seconds.
   const dur = (text, v) => { const c = VO[v]; return c ? Math.max(.8, text.length / (c[2] * 1.35)) : 1.4; };
   function voice(v, text, vol = 1, rate = 1) {
@@ -67,5 +75,5 @@ const Snd = (() => {
     return D;
   }
   function radioMix(hiss, tone, narrow) { if (!on) return; set(hissG.gain, hiss * .16, .06); set(toneG.gain, tone * .1, .06); set(rFilter.Q, narrow ? 1.8 : .6, .1); if (tone) set(toneO.frequency, 520 + 60 * Math.sin(performance.now() / 700), .1); }
-  return { init, ambient, fx, voice, dur, radioMix, get on() { return on; }, mute(m) { if (on) set(master.gain, m ? 0 : .8, .05); } };
+  return { init, ambient, fx, at, voice, dur, radioMix, get on() { return on; }, mute(m) { if (on) set(master.gain, m ? 0 : .8, .05); } };
 })();

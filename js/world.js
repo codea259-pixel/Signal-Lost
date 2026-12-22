@@ -205,7 +205,7 @@ function buildWorld(cv) {
   scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#8fa0a8', .004); camera = new THREE.PerspectiveCamera(72, 1, .05, 2000); camera.rotation.order = 'YXZ'; scene.add(camera);
   hemi = new THREE.HemisphereLight('#b9c9d2', '#3a3c38', .7); scene.add(hemi); sun = new THREE.DirectionalLight('#fff', 1); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); const c = sun.shadow.camera; c.left = c.bottom = -34; c.right = c.top = 34; c.near = 1; c.far = 160; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; scene.add(sun, sun.target);
   torch = new THREE.SpotLight('#ffe9c4', 0, 30, .42, .6, 1.4); torch.position.set(.2, -.15, 0); torch.target.position.set(0, -.1, -5); camera.add(torch, torch.target); for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#ffb469', 0, 13, 1.6); scene.add(l); pool.push(l); }
-  makeMats(); buildSky(); buildAlpha(); buildBreak(); buildSkerry(); buildDredge(); buildBlind(); buildBoat(); fit(); addEventListener('resize', fit);
+  makeMats(); buildSky(); buildAlpha(); buildBreak(); buildSkerry(); buildDredge(); buildBlind(); buildBoat(); buildSea(); fit(); addEventListener('resize', fit);
 }
 function fit() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 84 : 72; camera.updateProjectionMatrix(); }
 
@@ -221,12 +221,12 @@ function updateSky(dt, time) {
   rain.visible = wet > .05 && !inR; if (rain.visible) { rain.position.set(p.x, p.y - (time * 14 % 8) + 4, p.z); rain.material.opacity = .34 * wet; } return { day, inR };
 }
 function updateWorld(dt, time) {
-  const env = updateSky(dt, time), p = camera.position; for (const f of W.anim) f(dt, time);
+  const env = updateSky(dt, time), p = camera.position; updateSea(dt, time); for (const f of W.anim) f(dt, time);
   for (const k in W.groups) { const I = ISL[k]; W.groups[k].visible = Math.hypot(p.x - I.x, p.z - I.z) < Math.min(620, 2.3 / fogD + I.r); }
   for (const g of GLOW) { const wp = g.wp || (g.wp = new THREE.Vector3()); g.s.getWorldPosition(wp); const d = wp.distanceTo(p); const lit = g.tag ? (powered(g.tag) ? 1 : 0) * (.55 + .45 * Math.sin(time * 1.6)) : .8; g.s.material.opacity = clamp(lit * Math.exp(-d * fogD * .55) * (1 - env.day * .35), 0, 1); g.s.scale.setScalar(g.size * (1 + d * .016)); }
   const L = W.lamps.map(l => { const on = l.dock ? 1 - env.day * .8 : (powered(l.place) || (l.place === 'alpha' && S.gen)) ? 1 : 0; if (l.me) l.me.material.emissiveIntensity = on * 2.4; return { l, on, d: Math.hypot(l.x - p.x, l.y - p.y, l.z - p.z) }; }).filter(a => a.on > .05).sort((a, b) => a.d - b.d); pool.forEach((q, i) => { const a = L[i]; if (a && a.d < 45) { q.position.set(a.l.x, a.l.y, a.l.z); q.color.set(a.l.color); q.intensity = 1.45 * a.l.power * a.on * (1 + .03 * Math.sin(time * 13 + i) + (Math.random() < .004 ? -.5 : 0)); } else q.intensity = 0; });
-  for (const q of W.glass) { const k = powered(q.place) ? (1 - env.day * .93) * (1 - inside) : 0; q.m.emissiveIntensity = k * 1.6; q.m.opacity = .16 + k * .6; }
-  for (const s of SCREENS) s.m.color.setScalar(powered(s.place) ? .8 + Math.random() * .08 : .06); for (const c of W.clocks) { const m = c.stop !== undefined ? c.stop : S.t + (typeof c.off === 'function' ? c.off() : c.off); c.m.rotation.z = -m / 60 * Math.PI * 2; c.h.rotation.z = -m / 720 * Math.PI * 2; }
+  for (const q of W.glass) { const k = powered(q.place) || (q.place === 'dredge' && S.day % 2 === 0 && S.day > 2) ? (1 - env.day * .93) * (1 - inside) : 0; q.m.emissiveIntensity = k * 1.6; q.m.opacity = .16 + k * .6; }
+  for (const s of SCREENS) s.m.color.setScalar(powered(s.place) || (S.night && s.place === 'alpha') ? .8 + Math.random() * .08 : .06); for (const c of W.clocks) { const m = c.stop !== undefined ? c.stop : S.t + (typeof c.off === 'function' ? c.off() : c.off); c.m.rotation.z = -m / 60 * Math.PI * 2; c.h.rotation.z = -m / 720 * Math.PI * 2; }
   for (const it of W.items) if (it.me && it.show) { it.me.visible = !!it.show(); if (it.lb) it.lb.visible = it.me.visible; }
   const D = W.dyn; D.water.visible = tide(now()) > .2; D.prints.visible = S.day >= 2; D.chair.rotation.y = S.day >= 3 ? Math.PI : 0; D.cup.position.x = ISL.alpha.x + (S.day >= 2 ? 1.6 : .8); const sb = S.day % 3 === 2 ? ISL.skerry : S.day % 3 === 0 ? ISL.break : null; D.second.visible = !!sb; if (sb) { D.second.position.set(sb.land.x - 2.7, waveH(0, 5, time) + tide(now()) - .1, sb.land.z - 4); D.second.rotation.z = Math.sin(time * .7) * .05; }
   for (const b of D.buoys) { b.position.y = waveH(b.position.x, b.position.z, time) + tide(now()); b.rotation.z = Math.sin(time * .8 + b.position.x) * .12; } D.aerial.rotation.y = -Radio.az * Math.PI / 180; return env;

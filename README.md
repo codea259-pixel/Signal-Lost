@@ -25,8 +25,16 @@ Then open <http://localhost:8000>.
 - `docs/DESIGN.md`: the design rules everything follows
 - `docs/ECHO_ENGINE.md`: how the world remembers
 - `js/story.js`: every document, tape, conversation and ending
+- `js/story-late.js`: later crew contacts, earlier operators, sea finds
+- `js/sea.js`: sites at sea, boxes found by ear, bad nights, changes at Alpha
 - `js/world.js`: islands, sea, sky, weather
 - `js/echo.js`, `js/audio.js`, `js/ui.js`, `js/main.js`: echoes, sound, panels, player and boat
 - `vendor/`: three.js r128 (MIT)
+
+## Check the written material
+
+```bash
+node tests/content.js
+```
 
 Progress is saved in the browser. Voices are synthesised murmur with captions; there are no recorded performances yet.
