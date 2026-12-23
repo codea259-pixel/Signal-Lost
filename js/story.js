@@ -12,7 +12,7 @@ const DOCS = {
 <p>You should have no visitors. Kindly do not leave the stations open.</p><p>For the Authority,<br>(signature illegible)</p>` },
   schedule: { t: 'Maintenance schedule', k: 'type', b: () => `<h3>Kittiwake Chain: relay equipment</h3><table><tr><th>Station</th><th>Unit</th><th>Serial</th></tr>
 <tr><td>Alpha</td><td>Relay 1</td><td>KW-0411</td></tr><tr><td>Breakwater Cay</td><td>Relay 2</td><td>KW-0412</td></tr><tr><td>Skerry North</td><td>Relay 3</td><td>KW-0413</td></tr><tr><td>The Dredge</td><td>Relay 4</td><td>KW-0414</td></tr><tr><td class="strike">KW-0415</td><td></td><td></td></tr></table>
-<p>Line supply is rated for three relays. Close breakers in any order convenient. Station lamps and receiver are fed from the relay side.</p><p><small>The last row has been struck out with a ruler, by typewriter, on the original.</small></p>` },
+<p>Line supply is rated for three relays. Close breakers in any order convenient. Station lamps, receiver and order wire are fed from the relay side. The order wire (handset, beside each breaker) rings any station that is lit.</p><p><small>The last row has been struck out with a ruler, by typewriter, on the original.</small></p>` },
   freqs: { t: 'Frequency card', k: 'type', b: () => `<h3>Working frequencies</h3><p>VHF 156.80 &nbsp; Coast Guard<br>VHF 157.10 &nbsp; fishing<br>MF 0.518 &nbsp; weather<br>MF 2.182 &nbsp; distress, keep clear<br>HF 5.000 &nbsp; time<br>HF 8.291 &nbsp; amateur<br>UHF 433.5 &nbsp; Skerry instruments</p><p class="hand">there's a fifth position on the band switch. it isn't connected to anything.</p>` },
   opnote: { t: 'Note from the previous operator', k: 'hand', b: () => `<p>Generator first. Then the radio. Kettle if you're sensible.</p><p>Go round the chain in whatever order suits the weather. Forecast's no use, look out the window.</p><p>The aerial turns. Turn it. If you hear the same thing from two different islands, get a pencil out.</p><p>I left the place tidy. If it isn't tidy that wasn't me.</p><p>The chart is short by one.</p>` },
   ledger: { t: 'Breakwater fuel ledger', k: 'type', b: () => `<h3>Fuel issued, Oct. 1996</h3><table><tr><th>Date</th><th>Issued to</th><th>Litres</th></tr><tr><td>2 Oct</td><td>PELAGIC</td><td>400</td></tr><tr><td>7 Oct</td><td>PELAGIC</td><td>380</td></tr><tr><td>11 Oct</td><td>PELAGIC</td><td>400</td></tr><tr><td>18 Oct</td><td>PELAGIC</td><td>390</td></tr><tr><td>25 Oct</td><td>PELAGIC</td><td>400</td></tr><tr><td>1 Nov</td><td>PELAGIC</td><td>385</td></tr></table>
@@ -134,12 +134,12 @@ const MARA = [
   { when: () => S.relays.length > 0 && S.day > 1, n: {
     0: { say: [['mara', 'I have your relay on my board. Lovely. Only, it says it came up yesterday.']], o: [['I closed it today.', 1], ['Your clock must be out.', 1]] },
     1: { say: [['mara', "That's what I put in the log. Funny thing is, somebody had already written it in. My initials and everything."], ['mara', 'I need more sleep. Standing by.']], o: [] } } },
-  { when: () => S.day > 1 && S.relays.length > 1 && phase() > 1, n: {
+  { when: () => S.day > 1 && S.relays.length > 1 && phase() > 1 && S.echo.count > 0, n: {
     0: { say: [['mara', "About your call at oh three forty. I've looked into it and no, there's no vessel overdue."]], o: [["I didn't call you.", 1], ['What did I say, exactly?', 2]] },
     1: { say: [['mara', "I've got it on tape. It's your voice. You asked me what year it was, and then you laughed."]], o: [['Play it to me.', 3]] },
     2: { say: [['mara', 'You asked what year it was. I told you. You said, "Still?"']], o: [['Play it to me.', 3]] },
     3: { say: [['mara', "I'd rather not, if it's the same to you. I've put it in a drawer."]], o: [] } } },
-  { when: () => S.relays.length > 2 && S.day > 1, n: {
+  { when: () => S.relays.length > 2 && S.day > 1 && (S.reed > 0 || phase() > 2), n: {
     0: { say: [['mara', 'I pulled the file on your posting. I shouldn\'t tell you this. It was never advertised.'], ['mara', "There's been a technician on Kittiwake since March. I've been chatting to them all summer. I thought it was you."]], o: [['What did they sound like?', 1], ['Who signs my contract?', 2]] },
     1: { say: [['mara', 'Tired. Kind. They always asked after my mother.'], ['mara', "You haven't asked after my mother."]], o: [['How is she?', 3]] },
     2: { say: [['mara', "It's just a stamp. The same stamp as 1996. I expect nobody ever ordered a new one."]], o: [] },

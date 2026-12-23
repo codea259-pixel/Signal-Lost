@@ -11,15 +11,15 @@ const Echo = {
     const open = ECHOES.map((e, i) => [e, i]).filter(([, i]) => !S.echo.used.includes(i));
     const of = { true: [], bent: [], false: [], early: [] };
     for (const [e, i] of open) { if (e.on) { const d = did(e.on); if (d && now() - d.t > 80) of[e.k].push([e, i]); } else if (e.k === 'false') { if (S.echo.count > 1) of.false.push([e, i]); } else if (!did(e.un)) of.early.push([e, i]); }
-    const W8 = S.echo.count === 0 || phase() < 2 ? { true: 1 } : { true: 40, bent: 25, false: 20, early: 15 }; let sum = 0; for (const k in W8) if (of[k].length) sum += W8[k]; let r = Math.random() * sum;
+    const W8 = S.echo.count === 0 || phase() < 2 ? { true: 1 } : phase() === 2 ? { true: 60, bent: S.echo.count > 3 ? 25 : 0, early: S.echo.count > 2 ? 15 : 0 } : { true: 40, bent: 25, false: 20, early: 15 }; let sum = 0; for (const k in W8) if (of[k].length) sum += W8[k]; let r = Math.random() * sum;
     for (const k in W8) if (of[k].length && (r -= W8[k]) <= 0) return pick(of[k]); return null;
   },
   speak(force) {
     let c = this.choose(); if (!c) { if (!force) return; const h = pick(S.echo.heard) || { v: 'chen', t: 'Not yet. It has not happened yet.' }; Snd.fx.squelch(); say(h.v, h.t, .7); return; }
-    const [e, i] = c; S.echo.used.push(i); S.echo.count++; S.echo.last = playSeconds; S.echo.heard.push({ v: e.v, t: e.t, at: now() }); if (S.echo.heard.length > 14) S.echo.heard.shift(); this.gap = 170 + Math.random() * 190;
+    const [e, i] = c; S.echo.used.push(i); S.echo.count++; S.echo.last = playSeconds; S.echo.heard.push({ v: e.v, t: e.t, at: now() }); if (S.echo.heard.length > 14) S.echo.heard.shift(); this.gap = (phase() === 2 ? 230 : 170) + Math.random() * 190;
     this.speaking = true; Snd.fx.squelch(); Snd.radioMix(.35, 0); setTimeout(() => { const d = say(e.v, e.t, .75); setTimeout(() => { Snd.fx.squelch(); this.speaking = false; if (!Radio.isOpen) Snd.radioMix(0, 0); }, d * 1000 + 500); }, 700); save();
   },
-  update(near) { if (phase() < 2) return; if (near && !UI.busy && !this.speaking && playSeconds - S.echo.last > this.gap && playSeconds > 100) this.speak(); }
+  update(near) { if (phase() < 2) return; if (near && !Pace.bell && !Pace.busy && !UI.busy && !this.speaking && playSeconds - S.echo.last > this.gap && playSeconds > 100) this.speak(); }
 };
 // The Skerry book keeps itself. Some of it is early.
 function writeMlog() {

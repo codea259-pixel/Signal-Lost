@@ -2,8 +2,9 @@
 // Pacing. No timers the player can see and no objectives: only how much the world is prepared to show.
 //   0  the routine      ordinary work, ordinary voices
 //   1  after a night    one thing out of place
-//   2  the tape heard   everything else is allowed to begin
-const phase = () => flag('heardStartup') || S.day >= 3 ? 2 : flag('startupTape') ? 1 : 0;
+//   2  the network      the stations answer one another. Voices, but not yet lies
+//   3  the discrepancy  proof in the hand. From here, nothing has to agree
+const phase = () => flag('ch2end') || S.reed > 1 || S.day >= 6 || (flag('blind') && S.day > 1) ? 3 : flag('heardStartup') || S.day >= 3 ? 2 : flag('startupTape') ? 1 : 0;
 const TIME = .55; // game minutes per real second: a day is about three quarters of an hour
 
 // ---- Repairs: each relay needs something real done to it, once
@@ -21,11 +22,16 @@ function faulty(k) { // true if the breaker cannot be closed yet
 // ---- The station sheets. The routine that later signs itself.
 function signSheet(p) {
   const last = S.sheet.filter(e => e.p === p).slice(-1)[0]; Snd.fx.paper(); if (last && last.d === S.day && S.t - last.t < 60) { readDoc('sheet'); return; }
+  if (phase() > 1 && !flag('twice')) { setFlag('twice'); S.sheet.push({ p: p === 'dredge' ? 'break' : 'dredge', d: S.day, t: S.t - 1, v: 1313 }); }
   S.sheet.push({ p, d: S.day, t: S.t, v: 1004 + Math.round(5 * Math.sin(now() / 400)) }); if (S.sheet.length > 40) S.sheet.shift(); act('sheet', p); save(); readDoc('sheet');
 }
 function ghostEntry() { S.sheet.push({ p: 'alpha', d: S.day, t: 250, v: 1313 }); }
 DOCS.sheet = { t: 'Station sheets', k: 'type', b: () => `<h3>Relay stations: daily sheet</h3><table><tr><th>Day</th><th>Time</th><th>Station</th><th>mb</th><th>Signed</th></tr>${S.sheet.slice(-14).map(e => `<tr><td>${e.d}</td><td>${hhmm(e.t)}</td><td>${e.p === 'break' ? 'Breakwater' : esc(PLACE[e.p])}</td><td>${e.v}</td><td class="hand sig">${esc(S.name)}</td></tr>`).join('')}</table><p><small>Sheets are carbon-copied between stations. Sign once at each visit.</small></p>` };
-Object.assign(LOGTEXT, { sheet: e => `Signed the sheet, ${PLACE[e.p]}.`, fuse: () => 'Took a fuse from the drawer. Left one.' });
+ECHOES.push(
+  { v: 'reed', on: 'wire', k: 'true', t: "Phone. No, let it ring. ...Too late, they've got it." }, { v: 'chen', on: 'wire', k: 'true', t: 'They breathe in before they speak. On the wire you can hear them decide.' },
+  { v: 'bell', on: 'wire', k: 'bent', t: 'Order wire in use. I cut the order wire in September.' }, { v: 'ward', k: 'early', un: 'wire', t: 'If that rings it will be for them. Nobody is to answer it.' }
+);
+Object.assign(LOGTEXT, { wire: e => `Rang round the stations from ${PLACE[e.p]}.`, sheet: e => `Signed the sheet, ${PLACE[e.p]}.`, fuse: () => 'Took a fuse from the drawer. Left one.' });
 
 // ---- Mainland calling: ordinary company, and the only directions anyone gives
 const HAILS = [
@@ -35,7 +41,13 @@ const HAILS = [
   { id: 'h4', when: () => helm && S.relays.length > 0 && S.day === 1, L: [['man1', 'Boat off Kittiwake, this is Marigold. You are not after crab, are you?'], ['man1', 'Good. There is none.']] },
   { id: 'h5', when: () => S.day === 1 && S.t > 985, L: [['mara', "All stations, wind's getting up after dark, with rain. Kittiwake, that's you. Nobody gives medals for a second trip."]] },
   { id: 'h6', when: () => S.day === 2 && phase() === 1 && S.t > 465, L: [['mara', 'Morning, Kittiwake. You were up late. Your lamp was on, that\'s all. I could see it from the front.']] },
-  { id: 'h7', when: () => S.day === 2 && S.relays.length > 1 && phase() === 1, L: [['man2', 'Marigold, did you call me just now?'], ['man1', 'Not me.'], ['man2', 'Somebody did. Somebody doing you.']] }
+  { id: 'h7', when: () => S.day === 2 && S.relays.length > 1 && phase() === 1, L: [['man2', 'Marigold, did you call me just now?'], ['man1', 'Not me.'], ['man2', 'Somebody did. Somebody doing you.']] },
+  // Chapter II. Ordinary people noticing the line come alive, and never knowing what it is
+  { id: 'h8', when: () => phase() === 2 && S.relays.length === 2, L: [['mara', "Two lamps now. There's a brass strip on the old board that joins them up. When there's three it lights, it says here. Nobody's ever told me what for."]] },
+  { id: 'h9', when: () => phase() === 2 && S.echo.count > 0, L: [['mara', 'Kittiwake, were you just talking to somebody? My needle moved. ...No? Gulls, then.']] },
+  { id: 'h10', when: () => phase() === 2 && S.relays.length > 2 && S.reed === 0, L: [['man1', "There's a fellow on six two one again. Testing, testing. Been at it since breakfast."], ['man2', 'Which fellow?'], ['man1', "Never says. Old set, by the sound of it. Stops, like he's waiting for you."]] },
+  { id: 'h11', when: () => phase() === 2 && S.day > 2 && S.t > 465 && S.t < 720, L: [['man2', 'Marigold, you awake?'], ['man1', 'I am now. Kittiwake was lit up like a town last night. All four.'], ['man2', 'There is only the one technician.'], ['man1', 'Then they can shift.']] },
+  { id: 'h12', when: () => phase() === 2 && S.reed === 1, L: [['mara', "The strip's lit. All the way along. It's rather... sorry. Somebody just said good night to me. Was that you?"]] }
 ];
 // Small talk. Kept apart from MARA so saves keep their place.
 const CHATS = [
@@ -59,15 +71,47 @@ const CHATS = [
     1: { say: [['mara', "There's one chair in this office. Oh, well. Saves me the bother."]], o: [] } } }
 ];
 const Pace = {
-  next: 0, busy: false,
-  hail(near) { if (!near || this.busy || UI.busy || Echo.speaking || playSeconds < this.next) return; const h = HAILS.find(h => !flag(h.id) && h.when()); if (!h) return; setFlag(h.id); this.next = playSeconds + 45; this.busy = true; Snd.fx.squelch(); let t = 700; for (const [v, s] of h.L) { setTimeout(() => say(v, s, .8), t); t += Snd.dur(s, v) * 1000 + 900; } setTimeout(() => { Snd.fx.squelch(); this.busy = false; }, t); },
+  next: 0, busy: false, bell: null, bellT: 0,
+  // The end of Chapter II: something from 1996 in your hand, and then the line, once.
+  turn() { if (flag('ch2end')) return; setFlag('ch2end'); W.dip = 1; silence = 22; S.echo.last = playSeconds; Echo.gap = 240; this.next = playSeconds + 24; save(); },
+  tick(near) {
+    const b = this.bell; if (b) { if (playSeconds > b.until || helm || Player.place() !== b.k) { this.bell = null; return; } if (playSeconds < this.bellT) return; this.bellT = playSeconds + 2.1; const h = W.hands[b.k], dx = h.x - camera.position.x, dz = h.z - camera.position.z, d = Math.hypot(dx, dz); Snd.at('ring', clamp((dx * Math.cos(V.yaw) - dz * Math.sin(V.yaw)) / Math.max(d, 1), -1, 1), clamp(1.1 - d / 16, .15, 1)); return; }
+    const pl = Player.place(); if (!near || helm || !W.hands[pl] || this.busy || UI.busy || Echo.speaking || S.night || silence > 0 || playSeconds < this.next || (playing && playing.on)) return; const r = RINGS.find(r => !flag(r.id) && r.when()); if (!r) return;
+    setFlag(r.id); this.bell = { k: pl, L: r.L(), until: playSeconds + 26 }; this.bellT = 0; this.next = playSeconds + 60; caption('The order wire is ringing.', 5);
+  },
+  hail(near) { if (!near || this.bell || (playing && playing.on) || this.busy || UI.busy || Echo.speaking || playSeconds < this.next) return; const h = HAILS.find(h => !flag(h.id) && h.when()); if (!h) return; setFlag(h.id); this.next = playSeconds + 45; this.busy = true; Snd.fx.squelch(); let t = 700; for (const [v, s] of h.L) { setTimeout(() => say(v, s, .8), t); t += Snd.dur(s, v) * 1000 + 900; } setTimeout(() => { Snd.fx.squelch(); this.busy = false; }, t); },
   // The first recording that knows what you did. Then, for a while, nothing at all.
   tapeHeard() { if (flag('heardStartup')) return; setFlag('heardStartup'); W.dip = 1; silence = 14; S.echo.last = playSeconds; Echo.gap = 200; save(); },
   night() { S.flags.startupTape = S.flags.startupTape || now(); ghostEntry(); },
   weather() { if (S.day === 1) { S.wx = S.t < 960 ? 'clear' : 'rain'; S.wxNext = S.t < 960 ? 'rain' : 'haze'; S.wxUntil = S.t < 960 ? 1440 + 990 : 2880 + 440; S.forecastWrong = false; return true; } return false; }
 };
 
+// ---- The order wire: a handset at each breaker. It carries whatever is in the other room.
+const ROOM = { alpha: '(a small room. A clock, and a kettle going cold)', break: '(a tin roof, ticking in the wind)', skerry: '(a needle, scratching on a drum)', dredge: '(water, moving about under a floor)' };
+const PICKUP = {
+  break: [['bell', 'Breakwater. There is nobody here.'], ['bell', 'I say so every time, and they go on ringing.']], skerry: [['chen', "Don't say anything. I'm counting."]],
+  dredge: [['ward', 'Who gave you this line?']], alpha: [['you', 'Alpha.'], ['you', "Hello? ...There's no one on it."]]
+};
+const RINGS = [
+  { id: 'r1', when: () => phase() === 2 && S.relays.length > 1 && S.echo.count > 1, L: () => [['noise', '(an open line)'], ['noise', '(breathing. Not yours: you have stopped, to check)'], ['noise', '(whoever it is puts it down first)']] },
+  { id: 'r2', when: () => flag('ch2end') && now() - S.flags.ch2end < 1440, L: () => [['noise', '(a room with a set in it, humming)'], ['you', S.said.length ? S.said[0] : 'Hello?'], ['noise', '(a pencil, writing that down)']] }
+];
+function wireLines(k) {
+  const L = [['noise', ROOM[k]]]; if (S.doors[k]) L.push(['noise', '(a door you left open, knocking)']); if (phase() < 2) { L.push(['noise', '(nobody)']); return L; }
+  if (S.wire > (k === 'alpha' ? 3 : 2) && !flag('w_' + k)) { setFlag('w_' + k); L.push(['noise', '(it is picked up)'], ...PICKUP[k], ['noise', '(it is put down, gently)']); }
+  else L.push(['noise', S.wire < 2 ? '(a chair, taking weight)' : S.wire === 2 ? '(footsteps. They come up to the handset, and stop)' : '(the handset there is off its hook, and swinging)']);
+  if (S.relays.length > 2 && S.reed === 0) L.push(['reed', '...six two one, testing. Nobody. Testing...']); return L;
+}
+function playWire(L) { let t = .7; playLines(L.map(([v, s]) => { const l = [t, v, s]; t += Snd.dur(s, v) + 2.1; return l; })); }
+function liftHandset(k) {
+  Snd.fx.click(); const b = Pace.bell; if (b && b.k === k) { Pace.bell = null; act('wire', k); playWire(b.L); return; }
+  if (!powered(k)) { caption('Dead. It takes its supply from the relay side.'); return; } const to = ['alpha', 'break', 'skerry', 'dredge'].filter(q => q !== k && powered(q)); if (!to.length) { caption('The line is open. None of the other lamps are lit.'); return; }
+  ask(`A row of buttons under the cradle, one for each station. ${to.length === 1 ? 'One lamp is' : 'The lamps are'} lit where a relay is closed.`, to.map(q => [PLACE[q].replace('the D', 'D'), () => { S.wire++; act('wire', k); playWire(wireLines(q)); }]).concat([['Hang up', null]]));
+}
+
 function buildPace() {
+  W.hands = {}; const phone = (k, y, x, z, s) => { org = { x: ISL[k].x, y, z: ISL[k].z }; grp = W.groups[k]; place = k; box(x, 1.2, z, .2, .34, .07, 'black'); box(x - .03, 1.24, z + s * .07, .06, .27, .06, 'dark'); for (const q of [.3, 0]) box(x - .03, 1.22 + q * .85, z + s * .09, .08, .06, .09, 'black'); for (let i = 0; i < 3; i++) box(x + .06, 1.27 + i * .075, z + s * .045, .025, .025, .02, 'orange', { cast: false }); W.hands[k] = item(x, 1.37, z + s * .06, () => Pace.bell && Pace.bell.k === k ? 'Answer it' : 'Lift the handset', () => liftHandset(k), { r: 2.1 }); };
+  phone('alpha', 2.3, -.1, -4.64, -1); phone('break', 2.3, 2.3, -13.92, 1); phone('skerry', 6.2, .22, -7.22, 1); phone('dredge', .75, -2.1, -5.14, -1);
   const D = W.dyn, clip = (k, y, x, z, s) => { org = { x: ISL[k].x, y, z: ISL[k].z }; grp = W.groups[k]; place = k; box(x, 1.15, z, .26, .36, .02, 'dark'); docSheet(x, 1.33, z + s * .02, s); box(x, 1.49, z + s * .02, .1, .03, .02, 'steel'); item(x, 1.33, z, 'Fill in the station sheet', () => signSheet(k), { r: 2.1 }); };
   clip('alpha', 2.3, -1.1, -4.6, -1); clip('break', 2.3, 1.78, -13.88, 1); clip('skerry', 6.2, -.82, -7.18, 1); clip('dredge', .75, -1.6, -5.12, -1);
   // your kit on the dock
