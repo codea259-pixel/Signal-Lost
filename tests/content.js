@@ -1,11 +1,11 @@
 // node tests/content.js : checks the written material holds together. No dependencies.
 const fs = require('fs'), path = require('path'), vm = require('vm'); let bad = 0; const fail = m => { bad++; console.log('FAIL', m); };
-const src = ['core', 'story', 'story-late', 'pace'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n').replace(/'use strict';/g, '');
+const src = ['core', 'story', 'story-late', 'pace', 'last'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n').replace(/'use strict';/g, '');
 const audio = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8'), voices = new Set([...audio.match(/const VO = \{(.*?)\};/s)[1].matchAll(/(\w+):/g)].map(m => m[1]).concat('noise', 'me'));
 const c = vm.createContext({ console, Math, tideNext: () => 0, tide: () => 0, document: {}, localStorage: { setItem() {}, getItem: () => null } });
 vm.runInContext(src + ';this.X={COPIES,ROOM,PICKUP,RINGS,HAILS,CHATS,DOCS,TAPES,REED,MARA,ECHOES,PAIRS,ENDINGS,TRAFFIC,get S(){return S},setS(v){S=v},freshState};', c); const X = c.X;
 const V = (v, w) => voices.has(v) || fail(`unknown voice ${v} in ${w}`);
-for (const variant of [0, 1, 2]) { const s = X.freshState(); s.name = '<b>Test</b>'; s.day = 1 + variant * 3; s.sheet = [{ p: 'alpha', d: 1, t: 500, v: 1004 }, { p: 'break', d: 1, t: 700, v: 1002 }]; if (variant) { s.said = ['a', 'b']; s.tin = 'dredge'; s.startup = ['generator', 'radio']; s.wall.strings = [1]; s.choice = variant === 1 ? { bell: 'up', last: 'home', ward: 'name', chen: 'rain' } : { bell: 'down', last: 'stay', ward: 'decline', chen: 'breath' }; } X.setS(s);
+for (const variant of [0, 1, 2]) { const s = X.freshState(); s.name = '<b>Test</b>'; s.day = 1 + variant * 3; s.typed = [{ t: 2000, x: 'Kettle on, Alpha.' }]; s.sheet = [{ p: 'alpha', d: 1, t: 500, v: 1004 }, { p: 'break', d: 1, t: 700, v: 1002 }]; if (variant) { s.said = ['a', 'b']; s.tin = 'dredge'; s.startup = ['generator', 'radio']; s.wall.strings = [1]; s.choice = variant === 1 ? { bell: 'up', last: 'home', ward: 'name', chen: 'rain' } : { bell: 'down', last: 'stay', ward: 'decline', chen: 'breath' }; } X.setS(s);
   for (const k in X.DOCS) { const h = X.DOCS[k].b(); if (/undefined|NaN|\[object/.test(h)) fail(`doc ${k} renders badly`); if (h.includes('<b>Test')) fail(`doc ${k} does not escape the name`); }
   for (const k in X.TAPES) { let t = -1; for (const l of X.TAPES[k].lines) { V(l[1], 'tape ' + k); if (l[0] < t) fail(`tape ${k} out of order at ${l[0]}`); t = l[0]; if (/undefined/.test(l[2])) fail('tape ' + k); } }
   for (const k in X.TRAFFIC) for (const l of X.TRAFFIC[k]()) V(l[0], 'traffic ' + k); for (const k in X.ENDINGS) if (X.ENDINGS[k].p().length < 3) fail('ending ' + k); }

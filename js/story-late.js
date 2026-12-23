@@ -71,7 +71,7 @@ REED.push(
     3: { say: [['ward', 'A letter, a chart and a stamp. I had assumed there was an office.'], ['ward', 'I am obliged to enter your name. You may decline.']], o: [[() => S.name + '.', 4, choose('ward', 'name')], ['I decline.', 5, choose('ward', 'decline')]] },
     4: { say: [['ward', 'Thank you. It is as I have it.'], ['ward', 'There is a second page to the brief. I am going to leave it with the first. I would like it found by somebody I have spoken to.']], o: [] },
     5: { say: [['ward', 'Very proper. I shall leave the line as I found it, then. With something on it.'], ['ward', 'There is a second page to the brief. I would like it found by somebody I have spoken to.']], o: [] } } },
-  { when: () => after(6, 160), n: {
+  { when: () => after(6, 160) && phase() > 4, n: {
     0: { say: [['reed', "Only me. It's the seventeenth. They're putting coats on."], ['reed', "I've got about as long as a kettle. Anything you want me to do with it?"]], o: [['Ring someone you love.', 1, choose('last', 'home')], ['Stay by the radio.', 2, choose('last', 'stay')], ['Just: thank you.', 3, choose('last', 'thanks')]] },
     1: { say: [['reed', "She'll think someone's died."], ['reed', '...All right. All right, I will.']], o: [["Goodnight, Tom.", 4]] },
     2: { say: [['reed', "And miss the boat? Ha. You don't half pick them."], ['reed', "I'll see how it goes."]], o: [["Goodnight, Tom.", 4]] },
@@ -88,7 +88,7 @@ MARA.push(
     0: { say: [['mara', "I asked to come out on the supply boat. They said there isn't one. I said, who fills the drums? And they looked at me."]], o: [["Don't come out here.", 1], ["I'd like the company.", 2]] },
     1: { say: [['mara', "No. You said that before, and I didn't, and I think that's how I've still got this job."]], o: [] },
     2: { say: [['mara', "I stood on the front last night with my dad's binoculars. I could see your lamp. I waved. Isn't that daft?"], ['mara', 'You waved back.']], o: [] } } },
-  { when: () => S.day > 5 && now() - S.maraDay > 300, n: {
+  { when: () => S.day > 5 && phase() > 4 && now() - S.maraDay > 300, n: {
     0: { say: [['mara', "Kittiwake, I'm handing over at midnight. New operator. I've written them a note."]], o: [['What does it say?', 1], ['Where are you going?', 2]] },
     1: { say: [['mara', "Kettle first. Then the board. Be kind to whoever's out there, they're usually nice."], ['mara', 'It looked better before I read it aloud.']], o: [] },
     2: { say: [['mara', 'Home. Mum\'s asking for me.'], ['mara', "Funny. I keep thinking I should ask you how to get there."]], o: [] } } }

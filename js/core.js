@@ -19,7 +19,7 @@ function freshState() {
     flags: {}, log: [], docs: ['form', 'packet', 'schedule', 'freqs', 'opnote'], tapes: [], recN: 0,
     wall: { cards: [], strings: [] }, chart: [],
     echo: { used: [], last: 0, heard: [], count: 0 }, mlog: [], startup: null,
-    said: [], reed: 0, tin: null, mara: 0, maraDay: 0, master: 1127, ended: [], choice: {}, night: null, fixed: {}, sheet: [], chat: 0, wire: 0
+    said: [], reed: 0, tin: null, mara: 0, maraDay: 0, master: 1127, ended: [], choice: {}, night: null, fixed: {}, sheet: [], chat: 0, wire: 0, typed: []
   };
 }
 let S = freshState();

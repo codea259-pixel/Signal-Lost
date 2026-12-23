@@ -5,7 +5,8 @@
 //   2  the network      the stations answer one another. Voices, but not yet lies
 //   3  the discrepancy  proof in the hand. From here, nothing has to agree
 //   4  the blind spot   two pencil lines have crossed, or somebody has gone to look
-const phase = () => flag('ch3end') || S.reed > 5 || S.day >= 10 || (flag('blind') && flag('ch2end')) ? 4 : flag('ch2end') || S.reed > 1 || S.day >= 6 || (flag('blind') && S.day > 1) ? 3 : flag('heardStartup') || S.day >= 3 ? 2 : flag('startupTape') ? 1 : 0;
+//   5  the last transmission   page two of the brief has been read. Now it can end
+const phase = () => flag('ch4end') || S.reed > 6 || S.ended.length > 0 || S.day >= 14 || (flag('ch3end') && now() - S.flags.ch3end > 4320) ? 5 : flag('ch3end') || S.reed > 5 || S.day >= 10 || (flag('blind') && flag('ch2end')) ? 4 : flag('ch2end') || S.reed > 1 || S.day >= 6 || (flag('blind') && S.day > 1) ? 3 : flag('heardStartup') || S.day >= 3 ? 2 : flag('startupTape') ? 1 : 0;
 // How far Chapter III has got: contradictions found, plus a day at a time for anyone not looking.
 const COPIES = { cutting: 'cuttingB', crewlist: 'crewlistB', ledger: 'ledgerB', sheet: 'sheetB' };
 const heat = () => phase() < 3 ? 0 : !flag('ch2end') || phase() > 3 ? 9 : Object.values(COPIES).filter(d => S.docs.includes(d)).length + Math.floor((now() - S.flags.ch2end) / 1440);
@@ -89,7 +90,7 @@ const Pace = {
   checkChart() { if (phase() === 3 && heat() > 1 && this.crossed()) this.lamp(); },
   lamp() { if (flag('ch3end')) return; setFlag('ch3end'); W.dip = 1; silence = 20; S.echo.last = playSeconds; Echo.gap = 240; this.next = playSeconds + 24; save(); },
   // Overnight, a copy of one of the player's own recordings, which does not quite match.
-  morning() { this.checkChart(); const t = S.tapes.find(t => /^own/.test(t.id)); if (phase() !== 3 || heat() < 1 || !t || S.tapes.some(q => q.id === 'ownB')) return; const lines = t.lines.slice(0, 6).map(l => l.slice()); lines.push([lines[lines.length - 1][0] + 6, 'you', 'No. That is not how it went. Do it again.']); S.tapes.push({ id: 'ownB', label: t.label + ' (copy)', cond: 'Your label, or a careful copy of it. You did not make a copy.', lines }); },
+  morning() { this.checkChart(); Crossing.morning(); const t = S.tapes.find(t => /^own/.test(t.id)); if (phase() !== 3 || heat() < 1 || !t || S.tapes.some(q => q.id === 'ownB')) return; const lines = t.lines.slice(0, 6).map(l => l.slice()); lines.push([lines[lines.length - 1][0] + 6, 'you', 'No. That is not how it went. Do it again.']); S.tapes.push({ id: 'ownB', label: t.label + ' (copy)', cond: 'Your label, or a careful copy of it. You did not make a copy.', lines }); },
   tick(near) {
     const b = this.bell; if (b) { if (playSeconds > b.until || helm || Player.place() !== b.k) { this.bell = null; return; } if (playSeconds < this.bellT) return; this.bellT = playSeconds + 2.1; const h = W.hands[b.k], dx = h.x - camera.position.x, dz = h.z - camera.position.z, d = Math.hypot(dx, dz); Snd.at('ring', clamp((dx * Math.cos(V.yaw) - dz * Math.sin(V.yaw)) / Math.max(d, 1), -1, 1), clamp(1.1 - d / 16, .15, 1)); return; }
     const pl = Player.place(); if (!near || helm || !W.hands[pl] || this.busy || UI.busy || Echo.speaking || S.night || silence > 0 || playSeconds < this.next || (playing && playing.on)) return; const r = RINGS.find(r => !flag(r.id) && r.when()); if (!r) return;

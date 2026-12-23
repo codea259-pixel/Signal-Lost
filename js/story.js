@@ -35,7 +35,7 @@ const DOCS = {
 function blindLog() {
   const seen = {}, rows = [];
   for (const e of S.log) { const k = e.a + e.p; if (LOGTEXT[e.a] && !seen[k]) { seen[k] = 1; rows.push(e); } }
-  const list = rows.slice(-13).map(e => `<tr><td>${hhmm(e.t - 4)}</td><td>${esc(LOGTEXT[e.a](e))}</td></tr>`).join('');
+  const list = rows.map(e => ({ t: e.t - 4, x: LOGTEXT[e.a](e) })).concat(S.typed).sort((a, b) => a.t - b.t).slice(-13).map(e => `<tr><td>${hhmm(e.t)}</td><td>${esc(e.x)}</td></tr>`).join('');
   return `<h3>Station 5: observations</h3><p>The first ninety pages are weather. Then:</p><table>${list}<tr><td>${hhmm(S.t)}</td><td>Technician reads this page.</td></tr></table>
 <p>The type is even and the ribbon is dry. ${S.docs.includes('opnote') ? 'One entry is corrected by hand: <span class="hand">not "technician". ' + esc(S.name) + '.</span>' : ''}</p>`;
 }

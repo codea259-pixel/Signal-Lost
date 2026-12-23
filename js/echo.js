@@ -19,7 +19,7 @@ const Echo = {
     const [e, i] = c; S.echo.used.push(i); S.echo.count++; S.echo.last = playSeconds; S.echo.heard.push({ v: e.v, t: e.t, at: now() }); if (S.echo.heard.length > 14) S.echo.heard.shift(); this.gap = (phase() === 2 ? 230 : 170) + Math.random() * 190;
     this.speaking = true; Snd.fx.squelch(); Snd.radioMix(.35, 0); setTimeout(() => { const d = say(e.v, e.t, .75); setTimeout(() => { Snd.fx.squelch(); this.speaking = false; if (!Radio.isOpen) Snd.radioMix(0, 0); }, d * 1000 + 500); }, 700); save();
   },
-  update(near) { if (phase() < 2) return; if (near && !Pace.bell && !Pace.busy && !UI.busy && !this.speaking && playSeconds - S.echo.last > this.gap && playSeconds > 100) this.speak(); }
+  update(near) { if (phase() < 2 || S.reed > 6) return; if (near && !Pace.bell && !Pace.busy && !UI.busy && !this.speaking && playSeconds - S.echo.last > this.gap && playSeconds > 100) this.speak(); }
 };
 // The Skerry book keeps itself. Some of it is early.
 function writeMlog() {
