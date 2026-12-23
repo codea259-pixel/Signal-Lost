@@ -19,6 +19,7 @@ Then open <http://localhost:8000>.
 | Use | E or click | Use button |
 | Satchel, chart, torch | Tab, M, F | Buttons at top right |
 | Boat radio | R at the helm | Radio button |
+| Show the controls | H, or the Controls tab at top left | Controls tab |
 
 ## Layout
 
