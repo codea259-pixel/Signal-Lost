@@ -28,6 +28,8 @@ Then open <http://localhost:8000>.
 - `js/story-late.js`: later crew contacts, earlier operators, sea finds
 - `js/sea.js`: sites at sea, boxes found by ear, bad nights, changes at Alpha
 - `js/islands.js`: the second location on each island, telescope, hydrophone, monitors
+- `js/pace.js`: when the world may turn strange, repairs, station sheets, small talk
+- `docs/PACING.md`: how the opening is paced
 - `js/world.js`: islands, sea, sky, weather
 - `js/echo.js`, `js/audio.js`, `js/ui.js`, `js/main.js`: echoes, sound, panels, player and boat
 - `vendor/`: three.js r128 (MIT)

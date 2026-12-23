@@ -52,8 +52,8 @@ const TAPES = {
   startup: { label: 'START-UP, first morning', cond: 'Clean. The label is in the hand you know from the note.', get lines() {
     const L = [[1, 'mach', '...sea area Kittiwake, northerly four or five, occasionally six...'], [7, 'mach', '...visibility good, becoming moderate...']];
     let t = 13; const st = S.startup || [];
-    const T = { generator: 'Generator.', radio: 'Set on. Valves. There we are.', kettle: 'Kettle.', drawer: 'Drawer. And back.', door: 'Door. Wants oil.', lamp: 'Lamp.', papers: 'Reads the papers. Reads the note twice.', relay: 'Closes the breaker.', visit: 'Off out.', idle: 'Stands there.' };
-    for (const a of st.slice(0, 7)) if (T[a]) { L.push([t, 'reed', T[a]]); t += 5; }
+    const T = { generator: 'Generator.', radio: 'Set on. Valves. There we are.', kettle: 'Kettle.', drawer: 'Drawer. And back.', door: 'Door. Wants oil.', lamp: 'Lamp.', papers: 'Reads the papers. Reads the note twice.', relay: 'Closes the breaker.', fuse: 'Fuse. Leaves me one.', sheet: 'Signs the sheet. Neat.', kit: 'Bag.', unpack: 'Jumpers.', fault: 'Looks at it. Sighs.', visit: 'Off out.', idle: 'Stands there.' };
+    for (const a of st.slice(0, 9)) if (T[a]) { L.push([t, 'reed', T[a]]); t += 5; }
     L.push([t + 3, 'reed', 'Same as yesterday.']); return L;
   } },
   vw1: { label: 'VOSS / WARD, 12 OCT, copy', cond: 'Worn. Found on a shelf at Breakwater.', lines: [
@@ -131,10 +131,10 @@ const MARA = [
     0: { say: [['mara', "Kittiwake technician, Mainland Coast Guard. Ellis. You're the first voice on this channel since I started, so forgive me if I'm chatty. Radio check?"]], o: [['Loud and clear, Ellis.', 1], ['Reading you. Is anyone else out here?', 2]] },
     1: { say: [['mara', 'And you. Call in when you feel like it. Nobody does, but the offer is on the form.']], o: [] },
     2: { say: [['mara', 'Just you. Four relays, some gulls. Why, have you got company?'], ['mara', 'That was a joke. Coast Guard standing by.']], o: [] } } },
-  { when: () => S.relays.length > 0, n: {
+  { when: () => S.relays.length > 0 && S.day > 1, n: {
     0: { say: [['mara', 'I have your relay on my board. Lovely. Only, it says it came up yesterday.']], o: [['I closed it today.', 1], ['Your clock must be out.', 1]] },
     1: { say: [['mara', "That's what I put in the log. Funny thing is, somebody had already written it in. My initials and everything."], ['mara', 'I need more sleep. Standing by.']], o: [] } } },
-  { when: () => S.day > 1 && S.relays.length > 1, n: {
+  { when: () => S.day > 1 && S.relays.length > 1 && phase() > 1, n: {
     0: { say: [['mara', "About your call at oh three forty. I've looked into it and no, there's no vessel overdue."]], o: [["I didn't call you.", 1], ['What did I say, exactly?', 2]] },
     1: { say: [['mara', "I've got it on tape. It's your voice. You asked me what year it was, and then you laughed."]], o: [['Play it to me.', 3]] },
     2: { say: [['mara', 'You asked what year it was. I told you. You said, "Still?"']], o: [['Play it to me.', 3]] },

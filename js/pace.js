@@ -1,0 +1,82 @@
+'use strict';
+// Pacing. No timers the player can see and no objectives: only how much the world is prepared to show.
+//   0  the routine      ordinary work, ordinary voices
+//   1  after a night    one thing out of place
+//   2  the tape heard   everything else is allowed to begin
+const phase = () => flag('heardStartup') || S.day >= 3 ? 2 : flag('startupTape') ? 1 : 0;
+const TIME = .55; // game minutes per real second: a day is about three quarters of an hour
+
+// ---- Repairs: each relay needs something real done to it, once
+const FAULT = {
+  alpha: () => flag('fuse') ? null : 'The fuse has gone. A neat black smear inside the glass.',
+  break: () => flag('emery') ? null : 'The contacts are furred green. They want rubbing back to metal.',
+  skerry: () => flag('feeder') ? null : 'Current going in and nothing going out. Something has come adrift between here and the mast.',
+  dredge: () => flag('dried') ? null : 'Wet through. You can see it beading on the copper. It would trip the moment you touched it.'
+};
+const FIXED = { alpha: 'You fit the new fuse. It clicks in as if it had been waiting.', break: 'You rub the contacts back until they shine.', skerry: 'The needle lifts off its stop.', dredge: 'Bone dry. The copper is warm to the hand.' };
+function faulty(k) { // true if the breaker cannot be closed yet
+  if (S.fixed[k]) return false; const f = FAULT[k](); if (f) { Snd.fx.click(); caption(f, 5); act('fault', k); return true; } S.fixed[k] = 1; caption(FIXED[k], 4); save(); return false;
+}
+
+// ---- The station sheets. The routine that later signs itself.
+function signSheet(p) {
+  const last = S.sheet.filter(e => e.p === p).slice(-1)[0]; Snd.fx.paper(); if (last && last.d === S.day && S.t - last.t < 60) { readDoc('sheet'); return; }
+  S.sheet.push({ p, d: S.day, t: S.t, v: 1004 + Math.round(5 * Math.sin(now() / 400)) }); if (S.sheet.length > 40) S.sheet.shift(); act('sheet', p); save(); readDoc('sheet');
+}
+function ghostEntry() { S.sheet.push({ p: 'alpha', d: S.day, t: 250, v: 1313 }); }
+DOCS.sheet = { t: 'Station sheets', k: 'type', b: () => `<h3>Relay stations: daily sheet</h3><table><tr><th>Day</th><th>Time</th><th>Station</th><th>mb</th><th>Signed</th></tr>${S.sheet.slice(-14).map(e => `<tr><td>${e.d}</td><td>${hhmm(e.t)}</td><td>${e.p === 'break' ? 'Breakwater' : esc(PLACE[e.p])}</td><td>${e.v}</td><td class="hand sig">${esc(S.name)}</td></tr>`).join('')}</table><p><small>Sheets are carbon-copied between stations. Sign once at each visit.</small></p>` };
+Object.assign(LOGTEXT, { sheet: e => `Signed the sheet, ${PLACE[e.p]}.`, fuse: () => 'Took a fuse from the drawer. Left one.' });
+
+// ---- Mainland calling: ordinary company, and the only directions anyone gives
+const HAILS = [
+  { id: 'h1', when: () => S.gen && S.mara === 0, L: [['mara', "Any station Kittiwake, Mainland. If you've found the switch, I'm on one five six decimal eight."]] },
+  { id: 'h2', when: () => helm && S.day === 1 && !did('visit:break'), L: [['mara', "Is that the Lantern moving? Breakwater's oh seven seven from you, if the old chart's honest."]] },
+  { id: 'h3', when: () => S.relays.length === 1 && S.day === 1, L: [['mara', "That's a lamp on my board. First one I've ever seen lit. Lovely."]] },
+  { id: 'h4', when: () => helm && S.relays.length > 0 && S.day === 1, L: [['man1', 'Boat off Kittiwake, this is Marigold. You are not after crab, are you?'], ['man1', 'Good. There is none.']] },
+  { id: 'h5', when: () => S.day === 1 && S.t > 985, L: [['mara', "All stations, wind's getting up after dark, with rain. Kittiwake, that's you. Nobody gives medals for a second trip."]] },
+  { id: 'h6', when: () => S.day === 2 && phase() === 1 && S.t > 465, L: [['mara', 'Morning, Kittiwake. You were up late. Your lamp was on, that\'s all. I could see it from the front.']] },
+  { id: 'h7', when: () => S.day === 2 && S.relays.length > 1 && phase() === 1, L: [['man2', 'Marigold, did you call me just now?'], ['man1', 'Not me.'], ['man2', 'Somebody did. Somebody doing you.']] }
+];
+// Small talk. Kept apart from MARA so saves keep their place.
+const CHATS = [
+  { when: () => S.relays.length > 0, n: {
+    0: { say: [['mara', "I'm meant to take readings off you. Give me a number from the wall. Any number, nobody's checked since ninety-seven."]], o: [['One thousand and eight, falling.', 1], ["It's mostly damp.", 2]] },
+    1: { say: [['mara', 'One oh oh eight. There. That is a proper entry in a proper book.']], o: [['What happens to the book?', 3]] },
+    2: { say: [['mara', "I'll put damp. There's a column."]], o: [['What happens to the book?', 3]] },
+    3: { say: [['mara', 'It goes in a cupboard with the others. I expect somebody reads them.']], o: [] } } },
+  { when: () => S.relays.length > 1, n: {
+    0: { say: [['mara', "Do you know there's no kittiwakes on Kittiwake? Never have been. My dad fished round there. He said it was named for the noise."]], o: [['What noise?', 1], ["I've seen some gulls.", 2]] },
+    1: { say: [['mara', "He never said. He did it for me once, at the table. Mum made him stop."]], o: [] },
+    2: { say: [['mara', "Everyone's seen some gulls. What are they doing?"]], o: [['Watching me.', 3], ['Being gulls.', 3]] },
+    3: { say: [['mara', "Same here. Standing by."]], o: [] } } },
+  { when: () => S.t > 1050 || S.day > 1, n: {
+    0: { say: [['mara', "What's for your tea?"]], o: [['Beans.', 1], ["Whatever's in the tin with no label.", 1]] },
+    1: { say: [['mara', 'Living like a king. I do a crossword about now. "Comes back when called", four letters.']], o: [['Echo.', 2], ['Gull.', 3]] },
+    2: { say: [['mara', "...Echo. Fits. You're quick."]], o: [] },
+    3: { say: [['mara', "They do, though, don't they. It doesn't fit with nine down. Standing by."]], o: [] } } },
+  { when: () => S.day > 1, n: {
+    0: { say: [['mara', "I looked at last night's crossword, and I'd filled that one in already. In pen. I do it in pencil."]], o: [['Someone else in the office?', 1], ['Maybe you were tired.', 1]] },
+    1: { say: [['mara', "There's one chair in this office. Oh, well. Saves me the bother."]], o: [] } } }
+];
+const Pace = {
+  next: 0, busy: false,
+  hail(near) { if (!near || this.busy || UI.busy || Echo.speaking || playSeconds < this.next) return; const h = HAILS.find(h => !flag(h.id) && h.when()); if (!h) return; setFlag(h.id); this.next = playSeconds + 45; this.busy = true; Snd.fx.squelch(); let t = 700; for (const [v, s] of h.L) { setTimeout(() => say(v, s, .8), t); t += Snd.dur(s, v) * 1000 + 900; } setTimeout(() => { Snd.fx.squelch(); this.busy = false; }, t); },
+  // The first recording that knows what you did. Then, for a while, nothing at all.
+  tapeHeard() { if (flag('heardStartup')) return; setFlag('heardStartup'); W.dip = 1; silence = 14; S.echo.last = playSeconds; Echo.gap = 200; save(); },
+  night() { S.flags.startupTape = S.flags.startupTape || now(); ghostEntry(); },
+  weather() { if (S.day === 1) { S.wx = S.t < 960 ? 'clear' : 'rain'; S.wxNext = S.t < 960 ? 'rain' : 'haze'; S.wxUntil = S.t < 960 ? 1440 + 990 : 2880 + 440; S.forecastWrong = false; return true; } return false; }
+};
+
+function buildPace() {
+  const D = W.dyn, clip = (k, y, x, z, s) => { org = { x: ISL[k].x, y, z: ISL[k].z }; grp = W.groups[k]; place = k; box(x, 1.15, z, .26, .36, .02, 'dark'); docSheet(x, 1.33, z + s * .02, s); box(x, 1.49, z + s * .02, .1, .03, .02, 'steel'); item(x, 1.33, z, 'Fill in the station sheet', () => signSheet(k), { r: 2.1 }); };
+  clip('alpha', 2.3, -1.1, -4.6, -1); clip('break', 2.3, 1.78, -13.88, 1); clip('skerry', 6.2, -.82, -7.18, 1); clip('dredge', .75, -1.6, -5.12, -1);
+  // your kit on the dock
+  org = { x: ISL.alpha.x, y: 0, z: 0 }; grp = W.groups.alpha; place = 'alpha'; const bag = new THREE.Group(); grp.add(bag); const g0 = grp; grp = bag; box(0, 0, 0, .75, .34, .36, 'cloth2'); box(0, .34, 0, .5, .05, .06, 'dark'); box(.1, .05, .19, .2, .16, .02, 'paper'); grp = g0; D.bag = bag; item(4.6, DOCK_Y + .3, 57.6, 'Pick up your kit bag', () => { setFlag('kit'); act('kit', 'alpha'); Snd.fx.paper(); caption('Two jumpers, a torch, a tin of tea. You sling it over your shoulder.'); save(); }, { r: 3, w: 2.2, show: () => !flag('kit') });
+  item(-2.9, 2.55, -5.2, 'Unpack', () => { setFlag('unpacked'); act('unpack', 'alpha'); Snd.fx.paper(); caption('The drawer under the bunk is already empty, and already lined with newspaper.'); save(); }, { r: 2, show: () => flag('kit') && !flag('unpacked') });
+  // repairs
+  org = { x: ISL.break.x, y: 2.3, z: ISL.break.z }; grp = W.groups.break; place = 'break'; box(-3.5, .8, -5, .34, .2, .24, 'red'); box(-3.5, 1, -5, .16, .03, .03, 'steel'); item(-3.5, .95, -5, 'Look in the toolbox', () => { Snd.fx.click(); if (flag('emery')) caption('Spanners in order of size. One outline has no spanner.'); else { setFlag('emery'); act('found', 'break'); caption('Spanners in order of size, and a strip of emery cloth. You take the cloth.'); } }, { r: 2.2 });
+  org = { x: ISL.skerry.x, y: 6, z: ISL.skerry.z }; grp = W.groups.skerry; place = 'skerry'; box(-9, .6, -7.86, .34, .46, .16, 'grey'); D.cable = cyl(-8.7, 0, -7.7, .025, .9, 'black', { rz: .9 }); item(-9, .9, -7.8, () => S.fixed.skerry || flag('feeder') ? 'The feeder is tight' : 'Screw the feeder back on', () => { if (flag('feeder') || S.fixed.skerry) { Snd.fx.click(); return; } setFlag('feeder'); act('feeder', 'skerry'); Snd.fx.clunk(); caption('It has not corroded. It has been unscrewed. Half a turn, and half a turn, and tight.', 5); }, { r: 2.7 });
+  org = { x: ISL.dredge.x, y: .75, z: ISL.dredge.z }; grp = W.groups.dredge; place = 'dredge'; cyl(.1, 0, -5.6, .2, .5, 'black'); D.heat = cyl(.1, .5, -5.6, .13, .16, new THREE.MeshStandardMaterial({ color: '#30241c', emissive: '#ff6a1a', emissiveIntensity: 0 })); D.heatT = 0; item(.1, .55, -5.6, () => D.heatT ? 'The heater is burning' : 'Light the paraffin heater', () => { if (D.heatT) { caption('It ticks as it warms. The panel is steaming a little.'); return; } D.heatT = .01; Snd.fx.click(); act('heater', 'dredge'); caption(flag('dried') || S.fixed.dredge ? 'It is good just to have it lit.' : 'It catches with a soft thump. It will want a minute to dry the panel out.'); }, { r: 2.2 });
+  W.anim.push(dt => { if (D.heatT) { D.heatT += dt; if (D.heatT > 45 && !flag('dried')) { setFlag('dried'); if (Player.place() === 'dredge') caption('The panel has stopped steaming.'); } if (D.heatT > 240) D.heatT = 0; } D.heat.material.emissiveIntensity = D.heatT ? 2.2 + Math.sin(gtime * 9) * .3 : 0; D.cable.rotation.z = flag('feeder') || S.fixed.skerry ? .15 : .9; bag.visible = !flag('kit') || flag('unpacked'); if (flag('unpacked')) bag.position.set(-3.1, 2.35, -4.9); else bag.position.set(4.6, DOCK_Y, 57.6); W.dip = Math.max(0, (W.dip || 0) - dt / 3.2); });
+}
+function docSheet(x, y, z, s) { const t = TEX.sheet || (TEX.sheet = canvas(128, 176, (g, w, h) => { g.fillStyle = '#e8e1cb'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a8779'; for (let i = 0; i < 14; i++) g.strokeRect(10, 24 + i * 10, 108, 10); g.beginPath(); for (const q of [34, 62, 88]) { g.moveTo(q, 24); g.lineTo(q, 164); } g.stroke(); })); plane(x, y, z, .21, .29, t, { ry: s < 0 ? Math.PI : 0 }); }

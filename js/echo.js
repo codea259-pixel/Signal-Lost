@@ -11,7 +11,7 @@ const Echo = {
     const open = ECHOES.map((e, i) => [e, i]).filter(([, i]) => !S.echo.used.includes(i));
     const of = { true: [], bent: [], false: [], early: [] };
     for (const [e, i] of open) { if (e.on) { const d = did(e.on); if (d && now() - d.t > 80) of[e.k].push([e, i]); } else if (e.k === 'false') { if (S.echo.count > 1) of.false.push([e, i]); } else if (!did(e.un)) of.early.push([e, i]); }
-    const W8 = S.echo.count === 0 ? { true: 1 } : { true: 40, bent: 25, false: 20, early: 15 }; let sum = 0; for (const k in W8) if (of[k].length) sum += W8[k]; let r = Math.random() * sum;
+    const W8 = S.echo.count === 0 || phase() < 2 ? { true: 1 } : { true: 40, bent: 25, false: 20, early: 15 }; let sum = 0; for (const k in W8) if (of[k].length) sum += W8[k]; let r = Math.random() * sum;
     for (const k in W8) if (of[k].length && (r -= W8[k]) <= 0) return pick(of[k]); return null;
   },
   speak(force) {
@@ -19,10 +19,11 @@ const Echo = {
     const [e, i] = c; S.echo.used.push(i); S.echo.count++; S.echo.last = playSeconds; S.echo.heard.push({ v: e.v, t: e.t, at: now() }); if (S.echo.heard.length > 14) S.echo.heard.shift(); this.gap = 170 + Math.random() * 190;
     this.speaking = true; Snd.fx.squelch(); Snd.radioMix(.35, 0); setTimeout(() => { const d = say(e.v, e.t, .75); setTimeout(() => { Snd.fx.squelch(); this.speaking = false; if (!Radio.isOpen) Snd.radioMix(0, 0); }, d * 1000 + 500); }, 700); save();
   },
-  update(near) { if (near && !UI.busy && !this.speaking && playSeconds - S.echo.last > this.gap && playSeconds > 100) this.speak(); }
+  update(near) { if (phase() < 2) return; if (near && !UI.busy && !this.speaking && playSeconds - S.echo.last > this.gap && playSeconds > 100) this.speak(); }
 };
 // The Skerry book keeps itself. Some of it is early.
 function writeMlog() {
+  if (phase() < 2) { if (!S.mlog.length) S.mlog.push('Gutters cleared. Door eased.', 'Barometer B sent back again.', 'Nothing to enter.', 'Nothing to enter.'); return; }
   const from = S.mlogN || 0, fresh = S.log.slice(from).filter((e, i, a) => LOGTEXT[e.a] && a.findIndex(q => q.a === e.a && q.p === e.p) === i).slice(-4); S.mlogN = S.log.length;
   for (const e of fresh) S.mlog.push(`${hhmm(e.t - 6)}  ${LOGTEXT[e.a](e)}`);
   const F = []; if (!did('visit:dredge')) F.push('Goes to the Dredge. Moves the chair.'); if (!did('visit:blind')) F.push('Finds the other one. Does not log it.'); if (!flag('cage')) F.push('Opens the cage. Counts the clocks.'); if (S.reed === 0) F.push('Speaks to T.R. It goes as well as it did.'); if (!S.tie) F.push('Closes the bus tie. We agreed not to.'); F.push('Walks back to the boat. Looks round once.', 'Lies down at Alpha. Hears the kettle.');

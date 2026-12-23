@@ -19,7 +19,7 @@ function freshState() {
     flags: {}, log: [], docs: ['form', 'packet', 'schedule', 'freqs', 'opnote'], tapes: [], recN: 0,
     wall: { cards: [], strings: [] }, chart: [],
     echo: { used: [], last: 0, heard: [], count: 0 }, mlog: [], startup: null,
-    said: [], reed: 0, tin: null, mara: 0, maraDay: 0, master: 1127, ended: [], choice: {}, night: null
+    said: [], reed: 0, tin: null, mara: 0, maraDay: 0, master: 1127, ended: [], choice: {}, night: null, fixed: {}, sheet: [], chat: 0
   };
 }
 let S = freshState();
@@ -30,7 +30,7 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage may be unavailable */ }
 }
 function loadSave() {
-  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === 1 ? Object.assign(freshState(), d) : null; }
+  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!d || d.v !== 1) return null; if (!d.fixed) d.fixed = { alpha: 1, break: 1, skerry: 1, dredge: 1 }; return Object.assign(freshState(), d); }
   catch (e) { return null; }
 }
 const flag = k => !!S.flags[k];
