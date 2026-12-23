@@ -221,7 +221,7 @@ function updateSky(dt, time) {
   rain.visible = wet > .05 && !inR; if (rain.visible) { rain.position.set(p.x, p.y - (time * 14 % 8) + 4, p.z); rain.material.opacity = .34 * wet; } return { day, inR };
 }
 function updateWorld(dt, time) {
-  const env = updateSky(dt, time), p = camera.position; updateSea(dt, time); for (const f of W.anim) f(dt, time);
+  const env = updateSky(dt, time), p = camera.position; W.daylight = env.day; updateSea(dt, time); for (const f of W.anim) f(dt, time);
   for (const k in W.groups) { const I = ISL[k]; W.groups[k].visible = Math.hypot(p.x - I.x, p.z - I.z) < Math.min(620, 2.3 / fogD + I.r); }
   for (const g of GLOW) { const wp = g.wp || (g.wp = new THREE.Vector3()); g.s.getWorldPosition(wp); const d = wp.distanceTo(p); const lit = g.tag ? (powered(g.tag) ? 1 : 0) * (.55 + .45 * Math.sin(time * 1.6)) : .8; g.s.material.opacity = clamp(lit * Math.exp(-d * fogD * .55) * (1 - env.day * .35), 0, 1); g.s.scale.setScalar(g.size * (1 + d * .016)); }
   const L = W.lamps.map(l => { const on = l.dock ? 1 - env.day * .8 : (powered(l.place) || (l.place === 'alpha' && S.gen)) ? 1 : 0; if (l.me) l.me.material.emissiveIntensity = on * 2.4; return { l, on, d: Math.hypot(l.x - p.x, l.y - p.y, l.z - p.z) }; }).filter(a => a.on > .05).sort((a, b) => a.d - b.d); pool.forEach((q, i) => { const a = L[i]; if (a && a.d < 45) { q.position.set(a.l.x, a.l.y, a.l.z); q.color.set(a.l.color); q.intensity = 1.45 * (1 - .88 * (W.dip || 0)) * a.l.power * a.on * (1 + .03 * Math.sin(time * 13 + i) + (Math.random() < .004 ? -.5 : 0)); } else q.intensity = 0; });

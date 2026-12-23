@@ -4,7 +4,11 @@
 //   1  after a night    one thing out of place
 //   2  the network      the stations answer one another. Voices, but not yet lies
 //   3  the discrepancy  proof in the hand. From here, nothing has to agree
-const phase = () => flag('ch2end') || S.reed > 1 || S.day >= 6 || (flag('blind') && S.day > 1) ? 3 : flag('heardStartup') || S.day >= 3 ? 2 : flag('startupTape') ? 1 : 0;
+//   4  the blind spot   two pencil lines have crossed, or somebody has gone to look
+const phase = () => flag('ch3end') || S.reed > 5 || S.day >= 10 || (flag('blind') && flag('ch2end')) ? 4 : flag('ch2end') || S.reed > 1 || S.day >= 6 || (flag('blind') && S.day > 1) ? 3 : flag('heardStartup') || S.day >= 3 ? 2 : flag('startupTape') ? 1 : 0;
+// How far Chapter III has got: contradictions found, plus a day at a time for anyone not looking.
+const COPIES = { cutting: 'cuttingB', crewlist: 'crewlistB', ledger: 'ledgerB', sheet: 'sheetB' };
+const heat = () => phase() < 3 ? 0 : !flag('ch2end') || phase() > 3 ? 9 : Object.values(COPIES).filter(d => S.docs.includes(d)).length + Math.floor((now() - S.flags.ch2end) / 1440);
 const TIME = .55; // game minutes per real second: a day is about three quarters of an hour
 
 // ---- Repairs: each relay needs something real done to it, once
@@ -47,7 +51,13 @@ const HAILS = [
   { id: 'h9', when: () => phase() === 2 && S.echo.count > 0, L: [['mara', 'Kittiwake, were you just talking to somebody? My needle moved. ...No? Gulls, then.']] },
   { id: 'h10', when: () => phase() === 2 && S.relays.length > 2 && S.reed === 0, L: [['man1', "There's a fellow on six two one again. Testing, testing. Been at it since breakfast."], ['man2', 'Which fellow?'], ['man1', "Never says. Old set, by the sound of it. Stops, like he's waiting for you."]] },
   { id: 'h11', when: () => phase() === 2 && S.day > 2 && S.t > 465 && S.t < 720, L: [['man2', 'Marigold, you awake?'], ['man1', 'I am now. Kittiwake was lit up like a town last night. All four.'], ['man2', 'There is only the one technician.'], ['man1', 'Then they can shift.']] },
-  { id: 'h12', when: () => phase() === 2 && S.reed === 1, L: [['mara', "The strip's lit. All the way along. It's rather... sorry. Somebody just said good night to me. Was that you?"]] }
+  { id: 'h12', when: () => phase() === 2 && S.reed === 1, L: [['mara', "The strip's lit. All the way along. It's rather... sorry. Somebody just said good night to me. Was that you?"]] },
+  // Chapter III. Everyone is certain, and no two of them agree
+  { id: 'h13', when: () => phase() === 3 && S.relays.length > 0 && S.relays.length < 4, L: () => { const k = ['skerry', 'break', 'dredge', 'alpha'].find(q => !powered(q)); return [['mara', `I've ${k ? PLACE[k] : 'the fifth'} lit on my board, Kittiwake. Mind you don't leave it on.`]]; } },
+  { id: 'h14', when: () => phase() === 3 && heat() > 0 && S.t > 465, L: [['man1', 'Passed the Lantern off Skerry at first light. Gave them a wave.'], ['man2', 'Lantern is on her mooring. I am looking at her.'], ['man1', 'Well, they waved.']] },
+  { id: 'h15', when: () => phase() === 3 && heat() > 1 && !flag('carrier'), L: [['mara', "There's a whistle at the top of my set. Forty-one. It comes and goes when you turn the aerial. ...When I turn it. Sorry. I haven't got an aerial that turns."]] },
+  { id: 'h16', when: () => phase() === 3 && heat() > 1 && flag('carrier'), L: [['man2', 'I thought I had a lamp last night, out past Skerry.'], ['man1', 'There is nothing out there to put one on.'], ['man2', 'I drew it on the chart. I got a different place each time, until I moved.']] },
+  { id: 'h17', when: () => flag('ch3end') && !flag('blind') && !did('visit:blind'), L: [['man1', 'Somebody has a lamp lit, out past Skerry.'], ['man2', 'Since when?'], ['man1', 'Since just now.']] }
 ];
 // Small talk. Kept apart from MARA so saves keep their place.
 const CHATS = [
@@ -74,12 +84,18 @@ const Pace = {
   next: 0, busy: false, bell: null, bellT: 0,
   // The end of Chapter II: something from 1996 in your hand, and then the line, once.
   turn() { if (flag('ch2end')) return; setFlag('ch2end'); W.dip = 1; silence = 22; S.echo.last = playSeconds; Echo.gap = 240; this.next = playSeconds + 24; save(); },
+  // The end of Chapter III: their own two lines cross where the chart has nothing, and something there is lit.
+  crossed() { const L = S.chart.filter(l => Math.hypot(l[2] - l[0], l[3] - l[1]) > 60), [bx, by] = Chart.px(ISL.blind.x, ISL.blind.z); for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) { const [a, b, c, d] = L[i], [e, f, g, h] = L[j], rx = c - a, ry = d - b, sx = g - e, sy = h - f, q = rx * sy - ry * sx; if (Math.abs(q) < .25 * Math.hypot(rx, ry) * Math.hypot(sx, sy)) continue; const t = ((e - a) * sy - (f - b) * sx) / q, u = ((e - a) * ry - (f - b) * rx) / q; if (t > 0 && t < 1.3 && u > 0 && u < 1.3 && Math.hypot(a + rx * t - bx, b + ry * t - by) < 60) return true; } return false; },
+  checkChart() { if (phase() === 3 && heat() > 1 && this.crossed()) this.lamp(); },
+  lamp() { if (flag('ch3end')) return; setFlag('ch3end'); W.dip = 1; silence = 20; S.echo.last = playSeconds; Echo.gap = 240; this.next = playSeconds + 24; save(); },
+  // Overnight, a copy of one of the player's own recordings, which does not quite match.
+  morning() { this.checkChart(); const t = S.tapes.find(t => /^own/.test(t.id)); if (phase() !== 3 || heat() < 1 || !t || S.tapes.some(q => q.id === 'ownB')) return; const lines = t.lines.slice(0, 6).map(l => l.slice()); lines.push([lines[lines.length - 1][0] + 6, 'you', 'No. That is not how it went. Do it again.']); S.tapes.push({ id: 'ownB', label: t.label + ' (copy)', cond: 'Your label, or a careful copy of it. You did not make a copy.', lines }); },
   tick(near) {
     const b = this.bell; if (b) { if (playSeconds > b.until || helm || Player.place() !== b.k) { this.bell = null; return; } if (playSeconds < this.bellT) return; this.bellT = playSeconds + 2.1; const h = W.hands[b.k], dx = h.x - camera.position.x, dz = h.z - camera.position.z, d = Math.hypot(dx, dz); Snd.at('ring', clamp((dx * Math.cos(V.yaw) - dz * Math.sin(V.yaw)) / Math.max(d, 1), -1, 1), clamp(1.1 - d / 16, .15, 1)); return; }
     const pl = Player.place(); if (!near || helm || !W.hands[pl] || this.busy || UI.busy || Echo.speaking || S.night || silence > 0 || playSeconds < this.next || (playing && playing.on)) return; const r = RINGS.find(r => !flag(r.id) && r.when()); if (!r) return;
     setFlag(r.id); this.bell = { k: pl, L: r.L(), until: playSeconds + 26 }; this.bellT = 0; this.next = playSeconds + 60; caption('The order wire is ringing.', 5);
   },
-  hail(near) { if (!near || this.bell || (playing && playing.on) || this.busy || UI.busy || Echo.speaking || playSeconds < this.next) return; const h = HAILS.find(h => !flag(h.id) && h.when()); if (!h) return; setFlag(h.id); this.next = playSeconds + 45; this.busy = true; Snd.fx.squelch(); let t = 700; for (const [v, s] of h.L) { setTimeout(() => say(v, s, .8), t); t += Snd.dur(s, v) * 1000 + 900; } setTimeout(() => { Snd.fx.squelch(); this.busy = false; }, t); },
+  hail(near) { if (!near || this.bell || (playing && playing.on) || this.busy || UI.busy || Echo.speaking || playSeconds < this.next) return; const h = HAILS.find(h => !flag(h.id) && h.when()); if (!h) return; setFlag(h.id); this.next = playSeconds + 45; this.busy = true; Snd.fx.squelch(); let t = 700; for (const [v, s] of typeof h.L === 'function' ? h.L() : h.L) { setTimeout(() => say(v, s, .8), t); t += Snd.dur(s, v) * 1000 + 900; } setTimeout(() => { Snd.fx.squelch(); this.busy = false; }, t); },
   // The first recording that knows what you did. Then, for a while, nothing at all.
   tapeHeard() { if (flag('heardStartup')) return; setFlag('heardStartup'); W.dip = 1; silence = 14; S.echo.last = playSeconds; Echo.gap = 200; save(); },
   night() { S.flags.startupTape = S.flags.startupTape || now(); ghostEntry(); },
@@ -100,6 +116,7 @@ function wireLines(k) {
   const L = [['noise', ROOM[k]]]; if (S.doors[k]) L.push(['noise', '(a door you left open, knocking)']); if (phase() < 2) { L.push(['noise', '(nobody)']); return L; }
   if (S.wire > (k === 'alpha' ? 3 : 2) && !flag('w_' + k)) { setFlag('w_' + k); L.push(['noise', '(it is picked up)'], ...PICKUP[k], ['noise', '(it is put down, gently)']); }
   else L.push(['noise', S.wire < 2 ? '(a chair, taking weight)' : S.wire === 2 ? '(footsteps. They come up to the handset, and stop)' : '(the handset there is off its hook, and swinging)']);
+  if (phase() > 2) L.push(['noise', ['(two people, being quiet)', '(a door you are sure you shut, knocking)', '(somebody lifts the handset there, and presses the button for here)'][S.wire % 3]]);
   if (S.relays.length > 2 && S.reed === 0) L.push(['reed', '...six two one, testing. Nobody. Testing...']); return L;
 }
 function playWire(L) { let t = .7; playLines(L.map(([v, s]) => { const l = [t, v, s]; t += Snd.dur(s, v) + 2.1; return l; })); }
@@ -109,7 +126,25 @@ function liftHandset(k) {
   ask(`A row of buttons under the cradle, one for each station. ${to.length === 1 ? 'One lamp is' : 'The lamps are'} lit where a relay is closed.`, to.map(q => [PLACE[q].replace('the D', 'D'), () => { S.wire++; act('wire', k); playWire(wireLines(q)); }]).concat([['Hang up', null]]));
 }
 
+// ---- Second copies. Same layout as the first, so that held together only the differences blur.
+const SWAP = { alpha: 'dredge', break: 'skerry', skerry: 'break', dredge: 'alpha' };
+Object.assign(DOCS, {
+  cuttingB: { t: 'Newspaper cutting, from Alpha', k: 'type', b: () => `<h3>Search for research ship called off</h3><p><i>24 October 1996</i></p><p>The search for the RV Pelagic, last seen off the Kittiwake Chain on the 17th, ended on Tuesday. No distress call was received and no wreckage has been found.</p><p>The vessel was engaged in a study of radio propagation. Six persons were aboard.</p><p class="hand">five. i counted them on</p>` },
+  crewlistB: { t: 'Crew list, from Breakwater', k: 'type', b: () => `<h3>RV PELAGIC, October 1996</h3><p>Capt. E. Ward, Master<br>Dr E. Voss, Chief researcher<br>A. Bell, Chief engineer<br>M. Chen, Hydrophones<br>${esc(S.name)}, Radio</p><p>1 berth, reserved. <span class="hand">for Mr Reed</span></p>` },
+  ledgerB: { t: 'Fuel ledger, from the Dredge', k: 'type', b: () => DOCS.ledger.b().replace(/PELAGIC/g, 'LANTERN').replace('Stopped asking who signs for it.', 'I know who signs for it.') },
+  sheetB: { t: 'Station sheets, from Skerry North', k: 'type', b: () => { const s = S.sheet; try { S.sheet = s.map(e => Object.assign({}, e, { p: SWAP[e.p] || e.p })); return DOCS.sheet.b(); } finally { S.sheet = s; } } }
+});
+ECHOES.push(
+  { v: 'voss', on: 'held', k: 'true', t: 'They have put one over the other and held it to the window. Good. So did I.' }, { v: 'bell', on: 'held', k: 'bent', t: 'Two copies, one original. I typed neither. Both have my thumb on them.' },
+  { v: 'reed', on: 'held', k: 'true', t: "It's like those puzzles. Spot the difference. I never liked the last one." }, { v: 'voss', k: 'early', un: 'held', t: 'Do not show them the second copy. They will only want to know which is the first.' }
+);
+Object.assign(LOGTEXT, { held: () => 'Compared two papers. Kept both.' });
+function holdUp(id, other) { act('held', Player.place()); Snd.fx.paper(); const p = $('paper'); p.className = 'paper held ' + DOCS[id].k; p.innerHTML = `<div>${DOCS[id].b()}</div><div>${DOCS[other].b()}</div>`; p.scrollTop = 0; $('paperNote').textContent = 'Both, against the light.'; }
+
 function buildPace() {
+  const second = (k, y, id, x, z, rz, after, o = {}) => { org = { x: ISL[k].x, y, z: ISL[k].z }; grp = W.groups[k]; place = k; docProp(id, x, .815, z, { rz, show: () => S.docs.includes(id) || (phase() > 2 && after()) }); };
+  second('alpha', 2.3, 'cuttingB', .85, -10.75, .25, () => phase() > 3 || heat() > 0 || now() - S.flags.ch2end > 90); second('break', 2.3, 'crewlistB', -.1, -13.25, -.2, () => heat() > 0); second('dredge', .75, 'ledgerB', -5.35, -7.5, 1.4, () => heat() > 0); second('skerry', 6.2, 'sheetB', -3.08, -3.62, 1.7, () => heat() > 1);
+  const lit = beacon(ISL.blind.x, 19, ISL.blind.z - 8, '#ffb45a', 13); scene.add(lit); W.dyn.lit = lit; W.anim.push(() => { lit.visible = flag('ch3end') && (S.wx === 'clear' || S.wx === 'haze') && !(W.dyn.many) && Math.hypot(camera.position.x - ISL.blind.x, camera.position.z - ISL.blind.z) > 90; lit.material.opacity = (.75 + .25 * Math.sin(gtime * 1.4)) * (1 - (W.daylight || 0) * .7); });
   W.hands = {}; const phone = (k, y, x, z, s) => { org = { x: ISL[k].x, y, z: ISL[k].z }; grp = W.groups[k]; place = k; box(x, 1.2, z, .2, .34, .07, 'black'); box(x - .03, 1.24, z + s * .07, .06, .27, .06, 'dark'); for (const q of [.3, 0]) box(x - .03, 1.22 + q * .85, z + s * .09, .08, .06, .09, 'black'); for (let i = 0; i < 3; i++) box(x + .06, 1.27 + i * .075, z + s * .045, .025, .025, .02, 'orange', { cast: false }); W.hands[k] = item(x, 1.37, z + s * .06, () => Pace.bell && Pace.bell.k === k ? 'Answer it' : 'Lift the handset', () => liftHandset(k), { r: 2.1 }); };
   phone('alpha', 2.3, -.1, -4.64, -1); phone('break', 2.3, 2.3, -13.92, 1); phone('skerry', 6.2, .22, -7.22, 1); phone('dredge', .75, -2.1, -5.14, -1);
   const D = W.dyn, clip = (k, y, x, z, s) => { org = { x: ISL[k].x, y, z: ISL[k].z }; grp = W.groups[k]; place = k; box(x, 1.15, z, .26, .36, .02, 'dark'); docSheet(x, 1.33, z + s * .02, s); box(x, 1.49, z + s * .02, .1, .03, .02, 'steel'); item(x, 1.33, z, 'Fill in the station sheet', () => signSheet(k), { r: 2.1 }); };

@@ -7,7 +7,8 @@ Code: `js/pace.js`. The player never sees a phase, a timer or an objective.
 | 0, the routine | Arrival | Repairs, station sheets, small talk, ordinary traffic. Old papers may be odd. Nothing reacts to the player. |
 | 1, one thing out of place | After the first night | A cassette on the shelf. A line on the sheet nobody remembers signing. A second voice on the fishing channel. The 41.0 carrier. No echoes yet, so the tape comes first. |
 | 2, the network | The start-up tape is heard to the end, or day 3 | Echoes, true ones first, then bent and early. None are false. The order wire is answered. The Skerry book. First contact with 1996. The first buried recorder, a day later. |
-| 3, the discrepancy | The tin is opened; or the morning after refusing it; or the second contact, a visit to the Blind Spot's log, or day 6 | False echoes, the other recorders, the figure in the telescope, the other boat, the visitor at the wall, the second bad night. |
+| 3, the discrepancy | The tin is opened, or the morning after refusing it, or the second contact, or day 6 | See Chapter III below. |
+| 4, the blind spot | Two ruled lines cross near the right place, or the player lands there, or day 10 | The lamp to the north-west. Captain Ward, Mara's fifth light, the last call. |
 
 Rules:
 
@@ -28,3 +29,20 @@ The chain stops being four sheds and becomes one instrument. The player should f
 4. **First contact, then the tin.** The chapter ends on an object. Lamps dip, the sound drops away, and the line rings once more with the player's own first words to 1996.
 
 Until the tin, the voices may be early or slightly wrong but never false. The player has to trust them before that trust is worth breaking.
+
+## Chapter III: The Discrepancy
+
+The evidence starts to disagree, and the player is the one who catches it. Nothing says which version is right.
+
+**Second copies.** Four papers turn up again on another island. With both in the satchel, one can be held up over the other: lines that agree sit on top of each other and lines that differ blur. The layouts match exactly so that this works. Keep them matched when editing either.
+
+**Heat** counts copies found, plus one for each day, so a player who never finds a copy still moves on.
+
+| Heat | Allowed |
+| --- | --- |
+| 0 | The first copy, at Alpha, after a pause |
+| 1 | False echoes. Copies at Breakwater and the Dredge. The figure in the telescope. The visitor at the wall. A copy of one of the player's own tapes |
+| 2 | The copy at Skerry North. The other boat. The second bad night. Hints about the 41.0 carrier. The chart can answer |
+| 3 | The recorders in the player's own voice |
+
+**The end is the player's own work.** When two bearings on the chart cross where nothing is printed, a lamp is lit there. The player drew it before it was there, or found what was always there. Do not settle which.

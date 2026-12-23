@@ -14,7 +14,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-close]')) 
 const HAND = ['hand'];
 function readDoc(id) {
   const first = !S.docs.includes(id); if (first) S.docs.push(id); if (id === 'mlog') writeMlog(); if (id === 'schedule' || id === 'opnote') act('papers', Player.place()); if (id === 'blindlog') setFlag('blind'); if (id === 'tin' && first) Pace.turn(); Snd.fx.paper();
-  const D = DOCS[id]; $('paper').className = 'paper ' + D.k; $('paper').innerHTML = D.b(); $('paperNote').textContent = first ? 'You keep a copy in your satchel.' : ''; UI.open('doc'); $('paper').scrollTop = 0;
+  const D = DOCS[id]; $('paper').className = 'paper ' + D.k; $('paper').innerHTML = D.b(); $('paperNote').textContent = first ? 'You keep a copy in your satchel.' : ''; const o = COPIES[id] || Object.keys(COPIES).find(k => COPIES[k] === id), h = $('hold'); h.hidden = !(o && S.docs.includes(o)); h.textContent = 'Hold it up with the other copy'; h.onclick = () => { if ($('paper').classList.contains('held')) readDoc(id); else { holdUp(id, o); h.textContent = 'Read them one at a time'; } }; UI.open('doc'); $('paper').scrollTop = 0;
 }
 function ask(text, opts) { $('askText').textContent = text; const b = $('askOpts'); b.textContent = ''; for (const [t, f] of opts) { const x = document.createElement('button'); x.textContent = t; x.onclick = () => { UI.close(); if (f) f(); }; b.append(x); } UI.open('ask'); }
 const tapeOf = t => TAPES[t.id] || t;
@@ -58,7 +58,7 @@ const Radio = {
   key() {
     if (this.conv) return; Snd.fx.squelch(); const id = this.q > .55 && this.best ? this.best.id : null;
     if (id === 'mara') { act('mic', this.place); const M = MARA[S.mara]; if (M && M.when() && (S.mara === 0 || now() - S.maraDay > 90)) this.run(M.n, 'mara'); else if (S.mara > 0 && CHATS[S.chat] && CHATS[S.chat].when()) this.run(CHATS[S.chat].n, 'chat'); else { this.note('me', 'Mainland, this is Kittiwake.'); this.run({ 0: { say: [['mara', pick(['Nothing further, Kittiwake. Mind how you go.', 'Reading you, Kittiwake. All quiet.', S.day > 2 ? 'You already checked in, Kittiwake. ...Never mind. Standing by.' : 'Standing by, Kittiwake.'])]], o: [] } }, null); } }
-    else if (id === 'pel' && S.relays.length >= 3) { act('mic', this.place); if (this.place === 'blind' && S.reed > 0) { ask('The line is as clear as a room. He is there. He is waiting for you to finish.', [["Don't cross on the seventeenth.", () => finale('response')]].concat(REED[S.reed] && REED[S.reed].when() ? [['Just talk', () => { this.open('blind'); this.run(REED[S.reed].n, 'reed'); }]] : [], [['Say nothing', null]])); return; } const R = REED[S.reed]; if (R && R.when()) this.run(R.n, 'reed'); else this.run({ 0: { say: [['reed', S.reed >= REED.length ? '(boots, going up a ladder. Nobody at the set.)' : S.reed === 1 ? 'Give it a few hours. I have to go and put something somewhere.' : 'Not now. Somebody is always in here. Try me later.']], o: [] } }, null); }
+    else if (id === 'pel' && S.relays.length >= 3) { act('mic', this.place); if (this.place === 'blind' && S.reed > 0) { ask('The line is as clear as a room. He is there. He is waiting for you to finish.', [["Don't cross on the seventeenth.", () => finale('response')]].concat(REED[S.reed] && REED[S.reed].when() ? [['Just talk', () => { this.open('blind'); this.run(REED[S.reed].n, 'reed'); }]] : [], [['Say nothing', null]])); return; } const R = REED[S.reed]; if (R && R.when()) this.run(R.n, 'reed'); else this.run({ 0: { say: [['reed', S.reed >= REED.length ? '(boots, going up a ladder. Nobody at the set.)' : S.reed === 5 && phase() < 4 ? "The Captain wants a word with you. He says he'll have it when you've worked out where you are." : S.reed === 1 ? 'Give it a few hours. I have to go and put something somewhere.' : 'Not now. Somebody is always in here. Try me later.']], o: [] } }, null); }
     else if (id === 'self') { act('mic', this.place); this.note('me', 'Hello?'); this.run({ 0: { say: [['you', 'Hello?'], ['you', 'Hello? Is this ... I can hear someone.']], o: [] } }, null); }
     else { act('mic', this.place); this.note('me', 'Hello?'); this.note('noise', '(hiss)'); }
   },
@@ -97,7 +97,7 @@ const Wall = {
 // ---- Paper chart: no position marker, short by one island
 const Chart = {
   X0: -460, Z0: -590, S: 1.12, drag: null,
-  open() { Snd.fx.paper(); UI.open('chart'); this.draw(); },
+  open() { Snd.fx.paper(); UI.open('chart', () => Pace.checkChart()); this.draw(); },
   px(x, z) { return [(x - this.X0) * this.S, (z - this.Z0) * this.S]; },
   draw() {
     const c = $('chartC'), g = c.getContext('2d'), w = c.width, h = c.height; g.fillStyle = '#d8d3ba'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(60,90,100,.25)'; g.lineWidth = 1; for (let i = 0; i < w; i += 112) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); } for (let i = 0; i < h; i += 112) { g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }

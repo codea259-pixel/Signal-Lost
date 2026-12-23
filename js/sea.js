@@ -9,10 +9,13 @@ const SITES = [
   { id: 'raft', x: -115, z: -225, label: 'Pull in the instrument raft', show: () => true, use() { grab(null, 'raft', 'The printer is chattering as you come up to it. It stops.'); } },
   { id: 'crate', x: 60, z: 150, label: 'Haul the crate aboard', show: () => S.day >= 2 && !S.docs.includes('crate'), use() { grab(null, 'crate', 'New wood. It has not been in the water long.'); } },
   { id: 'mast', x: -165, z: 85, label: 'Tie on to the drowned mast', show: () => true, ready: () => tide(now()) < -.15, use() { if (tide(now()) >= -.15) caption('Something is lashed to it, a fathom down. The tide would have to be a good deal lower.'); else grab('deckT', null, 'A steel case, lashed at what must once have been head height.'); } },
-  { id: 'other', x: -395, z: -300, label: 'Go alongside', show: () => S.day >= 4 && phase() > 2 && !flag('otherGone'), use() { grab(null, 'otherlog', 'The same boat. The same dent in the rail. The kettle in her wheelhouse is hot.'); } }
+  { id: 'other', x: -395, z: -300, label: 'Go alongside', show: () => S.day >= 4 && heat() > 1 && !flag('otherGone'), use() { grab(null, 'otherlog', 'The same boat. The same dent in the rail. The kettle in her wheelhouse is hot.'); } }
 ];
 // The first box waits a day after the tape. The ones that know more wait for Chapter III.
-const boxOut = b => S.tapes.some(t => t.id === b.id) || phase() > 2 || (phase() === 2 && (b.id === 'op03' ? now() - (S.flags.heardStartup || 0) > 720 : b.id === 'op11' && S.tapes.some(t => t.id === 'op03')));
+const boxOut = b => {
+  const has = id => S.tapes.some(t => t.id === id); if (has(b.id)) return true; if (phase() < 2) return false;
+  if (b.id === 'op03') return phase() > 2 || now() - (S.flags.heardStartup || 0) > 720; if (b.id === 'op11') return phase() > 2 || has('op03'); return heat() > 2;
+};
 function grab(tape, doc, text) {
   const had = (!tape || S.tapes.some(t => t.id === tape)) && (!doc || S.docs.includes(doc)); if (had) { if (doc) readDoc(doc); else caption('You have already had what there was.'); return; }
   Snd.fx.clunk(); act('site', 'sea'); if (tape && !S.tapes.some(t => t.id === tape)) S.tapes.push({ id: tape }); caption(text, 5); save(); if (doc) setTimeout(() => { if (mode === 'play' && !UI.busy) readDoc(doc); }, 2600);
@@ -45,11 +48,11 @@ function updateSea(dt, t) {
 const sitesNear = () => SITES.find(s => s.show() && Math.hypot(s.x - B.x, s.z - B.z) < 13);
 // Waking at ten past four. Returns true if tonight is one of those nights.
 function badNight() {
-  const n = S.day < 2 || phase() < 2 ? null : !flag('night1') ? (now() - (S.flags.heardStartup || 0) > 120 ? 'night1' : null) : phase() > 2 && S.day * 1440 - S.flags.night1 > 1440 ? 'night2' : null; if (!n || flag(n)) return false; setFlag(n); S.night = n; S.t = 250; S.day++; S.gen = false; S.relays = S.relays.filter(r => r !== 'alpha'); S.doors.alpha = true; (W.doors || []).forEach(d => d.set(!!S.doors[d.id])); return true;
+  const n = S.day < 2 || phase() < 2 ? null : !flag('night1') ? (now() - (S.flags.heardStartup || 0) > 120 ? 'night1' : null) : heat() > 1 && S.day * 1440 - S.flags.night1 > 1440 ? 'night2' : null; if (!n || flag(n)) return false; setFlag(n); S.night = n; S.t = 250; S.day++; S.gen = false; S.relays = S.relays.filter(r => r !== 'alpha'); S.doors.alpha = true; (W.doors || []).forEach(d => d.set(!!S.doors[d.id])); return true;
 }
 function nightRadio() {
   act('night', 'alpha'); Snd.fx.squelch(); const L = S.night === 'night1' ? [[.6, 'noise', '(it is on. There is no power for it to be on.)'], [4, 'you', 'Generator first.'], [7, 'you', 'Then the radio.'], [11, 'reed', 'And then what do they do?'], [15, 'you', 'Then they stand there, and listen to this.']] : [[.6, 'noise', '(five people breathing, out of step)'], [5, 'voss', 'Is that them?'], [8, 'chen', 'Shh. They have got up.'], [12, 'ward', 'Then we have been too loud. Good night, all.'], [17, 'noise', '(one goes on breathing)']]; playLines(L); S.nightDone = true;
 }
 function endNight() { S.night = null; S.nightDone = false; }
 // Someone has been at the wall.
-function wallVisitor() { if (S.day < 4 || phase() < 3 || flag('wallself') || S.wall.cards.length < 3) return; setFlag('wallself'); const c = S.wall.cards; S.wall.strings.push([c[0].k, c[c.length - 1].k]); c.push({ k: 'n:self', t: 'nearly. look at this one again', kind: 'hand', x: clamp(c[0].x + 14, 0, 84), y: clamp(c[0].y + 12, 0, 80), r: 3 }); Wall.paint(); }
+function wallVisitor() { if (S.day < 4 || heat() < 1 || flag('wallself') || S.wall.cards.length < 3) return; setFlag('wallself'); const c = S.wall.cards; S.wall.strings.push([c[0].k, c[c.length - 1].k]); c.push({ k: 'n:self', t: 'nearly. look at this one again', kind: 'hand', x: clamp(c[0].x + 14, 0, 84), y: clamp(c[0].y + 12, 0, 80), r: 3 }); Wall.paint(); }

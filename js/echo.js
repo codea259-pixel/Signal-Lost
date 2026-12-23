@@ -11,7 +11,7 @@ const Echo = {
     const open = ECHOES.map((e, i) => [e, i]).filter(([, i]) => !S.echo.used.includes(i));
     const of = { true: [], bent: [], false: [], early: [] };
     for (const [e, i] of open) { if (e.on) { const d = did(e.on); if (d && now() - d.t > 80) of[e.k].push([e, i]); } else if (e.k === 'false') { if (S.echo.count > 1) of.false.push([e, i]); } else if (!did(e.un)) of.early.push([e, i]); }
-    const W8 = S.echo.count === 0 || phase() < 2 ? { true: 1 } : phase() === 2 ? { true: 60, bent: S.echo.count > 3 ? 25 : 0, early: S.echo.count > 2 ? 15 : 0 } : { true: 40, bent: 25, false: 20, early: 15 }; let sum = 0; for (const k in W8) if (of[k].length) sum += W8[k]; let r = Math.random() * sum;
+    const W8 = S.echo.count === 0 || phase() < 2 ? { true: 1 } : phase() === 2 ? { true: 60, bent: S.echo.count > 3 ? 25 : 0, early: S.echo.count > 2 ? 15 : 0 } : { true: 40, bent: 25, false: heat() < 1 ? 0 : 20, early: 15 }; let sum = 0; for (const k in W8) if (of[k].length) sum += W8[k]; let r = Math.random() * sum;
     for (const k in W8) if (of[k].length && (r -= W8[k]) <= 0) return pick(of[k]); return null;
   },
   speak(force) {

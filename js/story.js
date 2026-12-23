@@ -144,7 +144,7 @@ const MARA = [
     1: { say: [['mara', 'Tired. Kind. They always asked after my mother.'], ['mara', "You haven't asked after my mother."]], o: [['How is she?', 3]] },
     2: { say: [['mara', "It's just a stamp. The same stamp as 1996. I expect nobody ever ordered a new one."]], o: [] },
     3: { say: [['mara', "...That's exactly how they said it."]], o: [] } } },
-  { when: () => flag('blind') || S.reed > 1, n: {
+  { when: () => flag('blind') || phase() > 3, n: {
     0: { say: [['mara', "Please don't tell me what you've found. When you do, someone rings here. They don't say anything. They just check I'm in."]], o: [["Then I'll just say I'm all right.", 1], ['Ellis, is there a fifth island?', 2]] },
     1: { say: [['mara', "Good. Say that every time. Even if it isn't you."]], o: [] },
     2: { say: [['mara', 'There are five lights on my board. There were always five. I only ever wondered why you said four.']], o: [] } } }

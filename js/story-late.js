@@ -64,7 +64,7 @@ REED.push(
     2: { say: [['chen', "Good. That's you. I wanted to be sure one of us was."]], o: [['What is down there?', 3], ['Do you sleep?', 4]] },
     3: { say: [['chen', "Nothing. I've listened to all of it. It's just the bottom of a room."]], o: [] },
     4: { say: [['chen', "In the afternoons. There's a bunk at the station on the mud. Somebody keeps folding the blanket."]], o: [] } } },
-  { when: () => after(5, 160), n: {
+  { when: () => after(5, 160) && phase() > 3, n: {
     0: { say: [['ward', 'This is the Master. I will be brief. Who engaged you?']], o: [['The Northern Maritime Authority.', 1], ["I couldn't read the signature.", 2], ['Who engaged you, Captain?', 2]] },
     1: { say: [['ward', 'As they did me. Did you meet one of them?']], o: [['No.', 3], ['It was a letter.', 3]] },
     2: { say: [['ward', 'No. I held it to the light as well.']], o: [['Did you ever meet one of them?', 3]] },

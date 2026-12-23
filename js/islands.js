@@ -63,5 +63,5 @@ function buildModel() { // the chain in small, and it is up to date
 let tallyDay = 0;
 function updateIslands(t) {
   const D = W.dyn; if (tallyDay !== S.day) { tallyDay = S.day; D.tally.material.map = tallyTex(); D.tally.material.needsUpdate = true; }
-  if (tele) { const F = D.fig, clear = S.wx === 'clear' || S.wx === 'haze'; Scope.t += 1 / 60; F.visible = clear && phase() > 2 && Scope.t > 1.2 && Scope.t < 14; if (F.visible) { Scope.saw = true; F.position.set(Scope.spot.x, terrain(Scope.spot.x, Scope.spot.z) - .05, Scope.spot.z); F.rotation.y = Math.PI; F.arm.position.y = 1.62; F.arm.rotation.z = -.4 - .45 * Math.sin(t * 5) * (Scope.t > 4 ? 1 : 0); } W.groups.alpha.visible = clear; W.groups.skerry.visible = false; }
+  if (tele) { const F = D.fig, clear = S.wx === 'clear' || S.wx === 'haze'; Scope.t += 1 / 60; F.visible = clear && heat() > 0 && Scope.t > 1.2 && Scope.t < 14; if (F.visible) { Scope.saw = true; F.position.set(Scope.spot.x, terrain(Scope.spot.x, Scope.spot.z) - .05, Scope.spot.z); F.rotation.y = Math.PI; F.arm.position.y = 1.62; F.arm.rotation.z = -.4 - .45 * Math.sin(t * 5) * (Scope.t > 4 ? 1 : 0); } W.groups.alpha.visible = clear; W.groups.skerry.visible = false; }
 }
